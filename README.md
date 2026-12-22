@@ -1,0 +1,28 @@
+# Hamster Wrapped City
+
+A small 3D browser game. Roll a hamster wheel through an endless toy city, curl whole buildings around the rim, and fill each ring to grow.
+
+Works on phones and computers. No install needed.
+
+## Controls
+
+| Device | How to play |
+| --- | --- |
+| Phone | Tilt to roll, or drag a finger. Keep tilting to build up speed |
+| Computer | Arrow keys or WASD, or drag with the mouse. `M` mutes |
+
+If a bigger hamster squashes you, tap quickly or shake the phone to break free.
+
+## Run locally
+
+Browsers block the audio files when `index.html` is opened directly, so start a local server in this folder:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Credits
+
+See [credits.txt](credits.txt). The audio files may not be extracted, reused or redistributed.
