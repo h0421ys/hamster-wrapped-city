@@ -65,7 +65,11 @@ body.menu #end,body.menu #hud,body.menu .tag,body.menu #tip,body.menu #toast{vis
 <p id="newbest">新纪录！</p><svg id="cut" viewBox="-46 -46 92 92" aria-hidden="true"></svg><h2 id="top"></h2><p id="old"></p><dl id="stats"></dl><button id="again">再卷一次</button></div></section>
 <div id="start" role="button" tabindex="0" aria-label="鼠你最卷，点击开卷"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><p id="best"></p></div>
 <div id="tip" class="card">方向键或 WASD 滚动，手机上按住屏幕拖动<i id="bar"></i></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// 游戏没能跑起来时，在开始界面上说明原因，不让玩家对着没反应的按钮干等
+addEventListener('error',()=>{if(window.game)return;const g=document.getElementById('go');g.style.cssText='font-size:22px;-webkit-text-stroke-width:6px;animation:none;text-align:center;padding:0 20px;line-height:1.4';g.textContent=window.THREE?'这个浏览器显示不了 3D 画面，请换 Chrome 或 Safari 打开':'游戏没有加载完整，请刷新页面再试'});
+</script>
+<script src="three.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id), T3=window.THREE;
