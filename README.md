@@ -21,6 +21,10 @@ The start screen switches between two modes. In exercise mode there are no rival
 
 If a bigger hamster squashes you, tap quickly or shake the phone to break free.
 
+## Languages
+
+Chinese (鼠你最卷) and Japanese (ハム巻き). Switch with the settings button at the top left of the start screen. The first visit follows the browser language; `?lang=ja` or `?lang=zh` picks one. All text is in `lang.js`.
+
 ## Run locally
 
 Browsers block the audio files when `index.html` is opened directly, so start a local server in this folder:

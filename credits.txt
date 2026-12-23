@@ -1,7 +1,8 @@
-Hamster Wrapped City (鼠你最卷) - Credits
+Hamster Wrapped City (鼠你最卷 / ハム巻き) - Credits
 
 BGM：SUMMER TRIANGLE / しゃろう（OpenTracks，旧 DOVA-SYNDROME）
 字体：站酷快乐体 ZCOOL KuaiLe（SIL Open Font License 1.1）
+日文字体与日文 logo：Mochiy Pop One（SIL Open Font License 1.1）
 3D 库：three.js（MIT License）
 
 禁止提取、转用或再分发游戏内的音源。
