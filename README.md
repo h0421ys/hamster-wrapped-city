@@ -19,6 +19,8 @@ Each run starts in a random season, and every five minutes the next one arrives:
 
 The start screen switches between two modes. In exercise mode there are no rivals: hold the phone and walk or run. The faster you step, the faster the wheel rolls, it follows the way you face, and it stops when you stop.
 
+Rivals show how they compare with you: a red ring and ▲ mean bigger, yellow is even, green and ▼ mean smaller.
+
 If a bigger hamster squashes you, tap quickly or shake the phone to break free.
 
 ## Languages
