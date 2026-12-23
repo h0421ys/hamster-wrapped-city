@@ -34,10 +34,12 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #sign i:first-child{left:32%}#sign i:nth-child(2){left:70%}
 #go{position:relative;margin:0;font:400 clamp(40px,10vw,56px)/1.1 "ZCOOL KuaiLe",system-ui;color:#fff;-webkit-text-stroke:9px #33384a;paint-order:stroke fill;letter-spacing:.06em;animation:blink 1.15s infinite}
 #best{position:relative;margin:0;font:400 20px/1.2 "ZCOOL KuaiLe",system-ui;min-height:24px}
+#mode{position:relative;display:flex;gap:4px;padding:5px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 #33384a40;font:400 20px/1 "ZCOOL KuaiLe",system-ui}#mode:hover{background:var(--card)}
+#mode span{padding:10px 16px;border-radius:13px;opacity:.6}#mode[aria-checked=false] span:first-child,#mode[aria-checked=true] span:last-child{background:var(--hot);color:#fff;opacity:1}
 @keyframes sway{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg) translateY(7px)}}
 @keyframes blink{0%,58%{opacity:1}70%,88%{opacity:0}100%{opacity:1}}
 @keyframes pull{0%{transform:none}24%{transform:translateY(38px)}100%{transform:translateY(-150vh)}}
-#start.out{pointer-events:none}#start.out::before{opacity:0}#start.out #sign{animation:pull .62s cubic-bezier(.45,0,.85,.45) forwards}#start.out #go,#start.out #best{animation:none;opacity:0;transition:opacity .1s}
+#start.out{pointer-events:none}#start.out::before{opacity:0}#start.out #sign{animation:pull .62s cubic-bezier(.45,0,.85,.45) forwards}#start.out #go,#start.out #best,#start.out #mode{animation:none;opacity:0;transition:opacity .1s}
 #end{position:fixed;right:12px;top:12px;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 20px/1 "ZCOOL KuaiLe",system-ui;padding:6px 18px}
 #over{position:fixed;inset:0;display:grid;place-items:center;z-index:5;overflow:hidden}
 #over::before{content:"";position:absolute;inset:0;background:#ffffff70;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:show .35s;transition:opacity .4s .18s}
@@ -63,13 +65,15 @@ body.menu #end,body.menu #hud,body.menu .tag,body.menu #tip,body.menu #toast{vis
 <button id="end">结束</button>
 <section id="over" hidden aria-label="结算"><div id="board" class="card"><i></i><i></i>
 <p id="newbest">新纪录！</p><svg id="cut" viewBox="-46 -46 92 92" aria-hidden="true"></svg><h2 id="top"></h2><p id="old"></p><dl id="stats"></dl><button id="again">再卷一次</button></div></section>
-<div id="start" role="button" tabindex="0" aria-label="鼠你最卷，点击开卷"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><p id="best"></p></div>
+<div id="start" role="button" tabindex="0" aria-label="鼠你最卷，点击开卷"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><button id="mode" type="button" role="switch" aria-checked="false" aria-label="运动模式"><span>普通模式</span><span>运动模式</span></button><p id="best"></p></div>
 <div id="tip" class="card">方向键或 WASD 滚动，手机上按住屏幕拖动<i id="bar"></i></div>
 <script>
 // 游戏没能跑起来时，在开始界面上说明原因，不让玩家对着没反应的按钮干等
 addEventListener('error',()=>{if(window.game)return;const g=document.getElementById('go');g.style.cssText='font-size:22px;-webkit-text-stroke-width:6px;animation:none;text-align:center;padding:0 20px;line-height:1.4';g.textContent=window.THREE?'这个浏览器显示不了 3D 画面，请换 Chrome 或 Safari 打开':'游戏没有加载完整，请刷新页面再试'});
 </script>
 <script src="three.min.js"></script>
+<script src="cadence.js"></script>
+<script src="facing.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id), T3=window.THREE;
@@ -270,7 +274,7 @@ class Wheel{
     let len=0;for(const o of this.pieces)len+=o.geometry.attributes.position.array.length;
     const g=new T3.BufferGeometry();for(const k of['position','color','normal']){const a=new Float32Array(len);let i=0;for(const o of this.pieces){const b=o.geometry.attributes[k].array;a.set(b,i);i+=b.length}g.setAttribute(k,new T3.BufferAttribute(a,3))}
     const L=mesh(g);L.frustumCulled=false;L.userData.W=WID[this.lv-1];this.pieces.forEach(o=>this.drop(o));this.pieces=[];this.spin.add(L);this.layers.push(L);
-    this.rings.push(this.arcs);this.arcs=[];this.done=false;const was=tierOf(this.n);this.n++;if(!quiet){this.peak=this.n;if(this===me)this.st.top=Math.max(this.st.top,this.n);if(this===me&&this.n>best){best=this.n;store.set('best',best);this.fresh=true}}this.pop=1;
+    this.rings.push(this.arcs);this.arcs=[];this.done=false;const was=tierOf(this.n);this.n++;if(!quiet){this.peak=this.n;if(this===me)this.st.top=Math.max(this.st.top,this.n);if(this===me&&this.n>best){best=this.n;store.set(bestKey(),best);this.fresh=true}}this.pop=1;
     if(this.lv<4)this.lv++;
     else{this.rings.shift();this.drop(this.layers.shift());
       this.layers.forEach((o,k)=>{const a=o.geometry.attributes.position.array,from=a.slice(),to=a.slice(),r0=RAD[k+1],r1=RAD[k+2],q0=RAD[k],q1=RAD[k+1];
@@ -285,9 +289,9 @@ class Wheel{
 
   step(dt){
     if(this.host)return this.stuck(dt);
-    let dir=null,thr=1;if(this.bot){dir=this.ai(dt);thr=.8}else{dir=want();thr=want.thr;this.coast=false;
+    let dir=null,thr=1;if(this.bot){dir=this.ai(dt);thr=.8}else if(jogging()){[dir,thr]=this.jog(dt)}else{dir=want();thr=want.thr;this.coast=false;
       if(dir!==null){this.going=true;this.face=null}else if(this.going){dir=this.face===null?this.h:this.face;thr=.75;this.coast=true}} // 开始滚以后，手机放平或松手也会朝着面前继续滚
-    if(this===me){const T=want.tilt,sharp=dir!==null&&Math.abs(wrap(dir-this.h))>1.1;
+    if(this===me&&!jogging()){const T=want.tilt,sharp=dir!==null&&Math.abs(wrap(dir-this.h))>1.1;
       this.rush=clamp(this.rush+(T>0&&!sharp&&!this.stun?(.2+.64*T)*dt:-(sharp?1.4:.8)*dt),0,1)}
     for(const k of['stun','safe','hit'])this[k]=Math.max(0,this[k]-dt);this.cool-=dt;
     this.g+=(sizeOf(this.n)-this.g)*Math.min(1,dt*3);
@@ -334,7 +338,7 @@ class Wheel{
         this.cool=(it.K.need>1?.3:.08)/Math.pow(this.g,1.6)/(1+3*this.rush);
         this.attach(it.K,it.v,-Math.PI/2+.5-this.roll,pose(it,true));items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],6,1);if(this===me){const S=this.st;S.total++;S.kinds[it.K.n]=(S.kinds[it.K.n]||0)+1;if(it.K.need<2||this.g<1.6||rnd()<.5)snd('pick',it.K.need);hud()}}
       else if(this.v>0&&dx*fx+dz*fz>0){this.x-=fx*.25;this.z-=fz*.25;
-        if(this.v>2){it.shake=1;this.stun=.3;if(this===me){snd('bonk');if(this.coast)this.face=mod(this.h+(rnd()<.5?1.9:-1.9));else toast(`${it.K.n}还太大，要第 ${it.K.need} 圈`)}else{this.detour=.9;this.dir=this.h+(rnd()<.5?1.7:-1.7)}puff(this.x+cx,1.2,this.z+cz,'#ffd573',5,1)}
+        if(this.v>2){it.shake=1;this.stun=.3;if(this===me&&jogging()){snd('bonk');this.detour=.7;this.dir=this.h+(-dx*fz+dz*fx>0?1.5:-1.5)}else if(this===me){snd('bonk');if(this.coast)this.face=mod(this.h+(rnd()<.5?1.9:-1.9));else toast(`${it.K.n}还太大，要第 ${it.K.need} 圈`)}else{this.detour=.9;this.dir=this.h+(rnd()<.5?1.7:-1.7)}puff(this.x+cx,1.2,this.z+cz,'#ffd573',5,1)}
         this.v=-this.v*.55;this.rush*=.3}}}
   // 卷曲动画：从楼底到楼顶依次弯上轮圈；压实动画：各层往里缩，带一点回弹
   curl(dt){
@@ -347,6 +351,12 @@ class Wheel{
     for(let i=this.squash.length-1;i>=0;i--){const A=this.squash[i];A.t=Math.min(1,A.t+dt/.6);const c=A.t-1,k=1+2.7*c*c*c+1.7*c*c,P=A.o.geometry.attributes.position;
       for(let j=0;j<A.to.length;j++)P.array[j]=A.from[j]+(A.to[j]-A.from[j])*k;P.needsUpdate=true;if(A.t===1)this.squash.splice(i,1)}}
 
+  /* 运动模式：步频决定滚多快，面朝方向决定往哪滚；脚一停就停 */
+  jog(dt){
+    const spm=legs.cad.get(performance.now()),k=spm?clamp((spm-JOG)/(SPRINT-JOG),0,1):0;
+    this.coast=false;this.going=false;this.rush+=(k-this.rush)*Math.min(1,dt*(spm?4:6));this.detour-=dt;
+    if(!spm){this.v*=Math.exp(-dt*4);if(Math.abs(this.v)<.3)this.v=0;return[null,1]}
+    return[this.detour>0?this.dir:mod(AHEAD+legs.face.get()),clamp((spm-40)/(JOG-40),.6,1)]}
   /* 电脑仓鼠：打不过就跑，偶尔追比自己小的，平时找楼卷 */
   ai(dt){
     this.think-=dt;this.detour-=dt;if((this.madT-=dt)<0){this.madT=6;this.mad=rnd()<.3}
@@ -386,6 +396,8 @@ class Wheel{
 const LEG0=20,LEG1=46; // 腿速（弧度/秒）：第 1 圈、上限
 /* 冲刺：只有陀螺仪操控时才会积攒。保持倾斜越久越快，倾得越多攒得越快；放平或急转弯就掉下来 */
 const RUSH_SPEED=1.7,RUSH_KNOCK=3.4; // 冲刺满时：速度 +170%，撞飞和被撞飞的力度 +340%
+const AHEAD=Math.PI/2+YAW; // 运动模式：开始跑时面朝的方向，对应屏幕正上方
+const JOG=100,SPRINT=150; // 运动模式：每分钟 100 步是走路速度，往上越来越快，150 步（慢跑）就到顶
 const DEAD=.07; // 死区：倾斜约 4 度以内当作平放
 const GAP1=.75,GAP2=2,TAPS=12,debris=[];
 const ext=(w,nx,nz)=>{const fx=Math.cos(w.h),fz=-Math.sin(w.h);return Math.abs(nx*fx+nz*fz)*w.r*.85+Math.abs(-nx*fz+nz*fx)*w.w*.55};
@@ -409,21 +421,25 @@ function herd(){
     w.build(n,E.x+(rnd()<.5?-1:1)*(ex+4),(Math.round(E.z/PZ)+Math.floor(rnd()*3)-1+.5)*PZ)}}
 
 const me=new Wheel({name:'你',voice:1,c:'#ff6a4d',c2:'#ffe3a3'});
-const wheels=[me,new Wheel({bot:1,name:'芝麻',voice:.8,c:'#3d8bff',c2:'#cfe3ff',fur:['#8d90a3','#5c5f73']}),new Wheel({bot:1,name:'奶糖',voice:1.4,c:'#ff7fb0',c2:'#ffd9e8',fur:['#f7e8d2','#d9bd97']}),new Wheel({bot:1,name:'布丁',voice:1.15,c:'#35b87a',c2:'#d3f5cf',fur:['#a8653f','#6d3d28']})];
+const rivals=[new Wheel({bot:1,name:'芝麻',voice:.8,c:'#3d8bff',c2:'#cfe3ff',fur:['#8d90a3','#5c5f73']}),new Wheel({bot:1,name:'奶糖',voice:1.4,c:'#ff7fb0',c2:'#ffd9e8',fur:['#f7e8d2','#d9bd97']}),new Wheel({bot:1,name:'布丁',voice:1.15,c:'#35b87a',c2:'#d3f5cf',fur:['#a8653f','#6d3d28']})];
+const wheels=[me,...rivals];
+/* 两个模式：play 是普通模式（倾斜、对手），run 是运动模式（步频、面朝方向、没有对手） */
+let mode='play';const jogging=()=>mode==='run'&&legs.on;
 let auto=0,paused=true,opening=false;
 function reset(n=1){
   for(const w of wheels)if(w.host){w.host=null;scene.add(w.rig);w.rig.scale.set(1,1,1)}
-  me.build(n,-10,9.5);me.going=false;me.face=null;me.st={kinds:{},total:0,crush:0,fly:0,time:0,top:n,best0:best};items=[];cells.clear();seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
+  me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset()}me.going=false;me.face=null;me.st={kinds:{},total:0,crush:0,fly:0,time:0,top:n,best0:best};items=[];cells.clear();seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
   wheels.slice(1).forEach((w,i)=>w.build(n<3?1:Math.max(1,n+[-2,0,1][i]),-10+[26,-24,8][i]*me.g,9.5+[-PZ,PZ,2*PZ][i]*Math.ceil(me.g)));
   stream(true);if(n===1){put('seed',-3,9.5);put('cone',1,9.7);put('tree',5,9.3);put('seed',9,9.5)}
   if(paused)dirty=3;tip('');$('toast').style.opacity=0;hud()}
 
 /* ---------- 开始、新手提示、最高纪录 ---------- */
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const bestKey=()=>mode==='run'?'best-run':'best'; // 两个模式各记各的最高纪录
 let best=+store.get('best')||0,dirty=3;
 function showBest(){$('best').textContent=best>1?`最高纪录：第 ${best} 圈`:''}
 async function open(){
-  if(!paused||opening||over)return;opening=true;initAudio();
+  if(!paused||opening||over)return;opening=true;initAudio();awake();
   if(touch&&!gyro.on&&!gyro.off){ // 趁这次点击请求动作感应；等玩家选完再开始
     $('go').textContent='请允许动作感应';const nap=ms=>new Promise(r=>setTimeout(r,ms));
     await Promise.race([startGyro(),nap(20000)])}
@@ -431,16 +447,21 @@ async function open(){
   setTimeout(()=>{paused=false;last=performance.now();document.body.classList.remove('menu');$('c').focus({preventScroll:true})},470);
   setTimeout(()=>{$('start').hidden=true;opening=false},900)}
 $('start').onclick=open;
+function setMode(m){
+  if(!paused||opening||over)return;mode=m;$('mode').setAttribute('aria-checked',m==='run');best=+store.get(bestKey())||0;showBest();
+  wheels.length=1;if(m==='play')wheels.push(...rivals);for(const w of rivals){w.rig.visible=m==='play';w.tag.style.display=m==='play'?'':'none'}
+  reset(1)}
+$('mode').onclick=e=>{e.stopPropagation();setMode(mode==='run'?'play':'run')};
 /* ---------- 结束和结算 ---------- */
 let over=false;
 function endGame(){
-  if(paused||over)return;paused=over=true;const S=me.st,k=Object.entries(S.kinds).sort((a,b)=>b[1]-a[1])[0],m=Math.floor(S.time/60),c=Math.floor(S.time%60);
+  if(paused||over)return;paused=over=true;awake(false);const S=me.st,k=Object.entries(S.kinds).sort((a,b)=>b[1]-a[1])[0],m=Math.floor(S.time/60),c=Math.floor(S.time%60);
   document.body.classList.add('menu');if(audio.ac)audio.rg.gain.setTargetAtTime(0,audio.ac.currentTime,.05);
   $('cut').innerHTML=$('ring').innerHTML;$('top').textContent=`第 ${S.top} 圈`;$('newbest').hidden=!(S.top>S.best0&&S.top>1);$('old').textContent=`最高纪录：第 ${Math.max(best,S.top)} 圈`;$('old').hidden=!$('newbest').hidden;
-  $('stats').innerHTML=[['卷起',`${S.total} 个`],['卷得最多',k?`${k[0]} ×${k[1]}`:'还没有'],['碾扁对手',`${S.crush} 次`],['撞飞对手',`${S.fly} 次`],['用时',m?`${m} 分 ${c} 秒`:`${c} 秒`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('stats').innerHTML=[['卷起',`${S.total} 个`],['卷得最多',k?`${k[0]} ×${k[1]}`:'还没有'],...(mode==='run'?[]:[['碾扁对手',`${S.crush} 次`],['撞飞对手',`${S.fly} 次`]]),['用时',m?`${m} 分 ${c} 秒`:`${c} 秒`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('over').className='';$('over').hidden=false;snd('squash');setTimeout(()=>$('again').focus({preventScroll:true}),50)}
 function again(){
-  if(!over||opening)return;opening=true;initAudio();$('over').className='out';setTimeout(()=>snd('pull'),130);reset(1);
+  if(!over||opening)return;opening=true;initAudio();awake();$('over').className='out';setTimeout(()=>snd('pull'),130);reset(1);
   setTimeout(()=>{over=paused=false;last=performance.now();document.body.classList.remove('menu');$('c').focus({preventScroll:true})},470);
   setTimeout(()=>{$('over').hidden=true;opening=false;showBest()},900)}
 $('end').onclick=endGame;$('again').onclick=again;
@@ -548,7 +569,7 @@ function begin(){auto=0;initAudio()}
 addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='KeyM'){toggleSound();toast(audio.sfx?'声音：开':'声音：关')}
   const n={Digit1:1,Digit2:4,Digit3:10,Digit4:22}[e.code];if(n&&!over){initAudio();reset(n);open()}});
-addEventListener('keydown',e=>{if(paused){if(!over&&(MAP[e.code]||e.code==='Enter')){e.preventDefault();open()}return}const k=MAP[e.code];if(!k||/INPUT|BUTTON|SUMMARY/.test(e.target.tagName))return;e.preventDefault();if(!e.repeat&&me.host){me.taps++;snd('tap')}keys[k]=1;begin()});
+addEventListener('keydown',e=>{if(e.target===$('mode')&&/^(Enter|Space)$/.test(e.code))return;if(paused){if(!over&&(MAP[e.code]||e.code==='Enter')){e.preventDefault();open()}return}const k=MAP[e.code];if(!k||/INPUT|BUTTON|SUMMARY/.test(e.target.tagName))return;e.preventDefault();if(!e.repeat&&me.host){me.taps++;snd('tap')}keys[k]=1;begin()});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;drag=null});
 let drag=null;const cv=$('c');
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(me.host){me.taps++;snd('tap')}drag={x:e.clientX,y:e.clientY,dx:0,dy:0};begin()};
@@ -565,8 +586,16 @@ function onTilt(e){
 let shakeT=0;
 function onShake(e){const a=e.accelerationIncludingGravity;if(!me.host||paused||!a||a.x===null)return;
   const t=performance.now();if(Math.abs(Math.hypot(a.x,a.y,a.z)-9.8)>8&&t-shakeT>90){shakeT=t;me.taps++;snd('tap')}}
+/* 运动模式的传感器：倾斜不影响速度，只看步频和面朝方向 */
+const legs={on:false,cad:makeCadence(),face:makeFacing()};
+function onMove(e){const a=e.accelerationIncludingGravity;if(!a||a.x===null)return;gyro.seen=legs.on=true;legs.cad.add(performance.now(),a.x,a.y,a.z)}
+function onTurn(e){legs.face.add(performance.now(),e.alpha??NaN,e.beta??NaN,e.gamma??NaN,(screen.orientation?screen.orientation.angle:window.orientation)||0)}
+// 运动模式里屏幕保持常亮；切到后台再回来要重新申请
+let lock=null;
+async function awake(on=true){try{if(on&&mode==='run'){if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}else{const l=lock;lock=null;await l?.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!paused)awake()});
 function noGyro(){gyro.on=false;gyro.off=true;if(!paused)toast('用手指拖动来滚')}
-function listen(){gyro.on=true;addEventListener('deviceorientation',onTilt);addEventListener('devicemotion',onShake);setTimeout(()=>{if(!gyro.seen){if(!paused)toast('用手指拖动来滚')}},2000)}
+function listen(){gyro.on=true;addEventListener('deviceorientation',onTilt);addEventListener('devicemotion',onShake);addEventListener('deviceorientation',onTurn);addEventListener('devicemotion',onMove);setTimeout(()=>{if(!gyro.seen){if(!paused)toast('用手指拖动来滚')}},2000)}
 function startGyro(){return gyro.p||(gyro.p=askGyro().finally(()=>gyro.p=null))}
 async function askGyro(){ // 必须由点击触发，这是浏览器的规定
   if(!touch||gyro.on||gyro.off)return;for(let i=0;i<15&&!permsReady;i++)await new Promise(r=>setTimeout(r,100));if(!permsReady)return;
@@ -638,8 +667,8 @@ function frame(t){if(stop)return;const raw=t-last,dt=clamp(raw/1000||.016,.001,.
 // 测试链接：网址后面加 #ring10 就从第 10 圈开始，并在左下角显示帧数
 const T=/^#ring(\d{1,2})$/.exec(location.hash);let fpsBox=null,fpsN=0,fpsT=0;
 if(T){fpsBox=document.body.appendChild(document.createElement('div'));fpsBox.className='card';fpsBox.style.cssText='position:fixed;left:12px;bottom:140px;padding:6px 12px;font-size:15px;pointer-events:none'}
-reset(T?clamp(+T[1],1,40):1);showBest();if(document.fonts)document.fonts.ready.then(()=>dirty=2);requestAnimationFrame(frame);
-window.game={me,open,endGame,again,onShake,get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
+reset(T?clamp(+T[1],1,40):1);showBest();if(/[?&]mode=run\b/.test(location.search))setMode('run');if(document.fonts)document.fonts.ready.then(()=>dirty=2);requestAnimationFrame(frame);
+window.game={me,open,endGame,again,onShake,legs,setMode,get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
 }
 </script>
 </body>

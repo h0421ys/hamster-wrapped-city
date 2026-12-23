@@ -11,6 +11,8 @@ Works on phones and computers. No install needed.
 | Phone | Tilt to roll, or drag a finger. Keep tilting to build up speed |
 | Computer | Arrow keys or WASD, or drag with the mouse. `M` mutes |
 
+The start screen switches between two modes. In exercise mode there are no rivals: hold the phone and walk or run. The faster you step, the faster the wheel rolls, it follows the way you face, and it stops when you stop.
+
 If a bigger hamster squashes you, tap quickly or shake the phone to break free.
 
 ## Run locally
