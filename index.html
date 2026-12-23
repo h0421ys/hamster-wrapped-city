@@ -56,17 +56,19 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #over{position:fixed;inset:0;display:grid;place-items:center;z-index:5;overflow:hidden}
 #over::before{content:"";position:absolute;inset:0;background:#ffffff70;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:show .35s;transition:opacity .4s .18s}
 #home,#album,#set{position:absolute;right:12px;top:12px;z-index:1;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 20px/1 var(--pop);padding:6px 18px}#over.out #home{opacity:0}#set{right:auto;left:12px}
-/* 设置：每个选项一个 fieldset，选项多了就上下滚动 */
-#prefs{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:12px;background:#33384a66;animation:show .2s;user-select:none;-webkit-user-select:none}
+/* 设置：每个选项一栏 .fold，点标题才展开，一次只开一栏；标题右边写着现在选的 */
+#prefs{position:fixed;inset:0;z-index:6;display:grid;place-items:start center;padding:12px;background:#33384a66;animation:show .2s;user-select:none;-webkit-user-select:none}
 #prefs>div{width:min(100%,380px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 20px;border:4px solid var(--ink)}
 #prefs header{display:flex;align-items:center;justify-content:space-between;gap:10px}#prefs h2{font:400 30px/1.1 var(--pop);margin:0}#prefs header button{font:400 20px/1 var(--pop);padding:6px 18px}
-#prefs fieldset{border:0;margin:16px 0 0;padding:0}#prefs legend{font:400 20px/1.2 var(--pop);padding:0;margin-bottom:8px}
+.fold{margin-top:10px;border-radius:16px;background:#33384a0d}.fold h3{margin:0;font:inherit}.fold h3 button{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 16px;border-radius:16px;font:400 21px/1.2 var(--pop);text-align:left}
+.fold h3 button>span{flex:1}.fold b{font:400 20px/1 system-ui;margin-right:8px}.fold small{font-size:17px;opacity:.75}.fold i{width:10px;height:10px;margin:0 3px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(-45deg);transition:transform .15s}.fold [aria-expanded=true] i{transform:translateY(-3px) rotate(45deg)}
+.fold>div{margin:8px}.fold{padding-bottom:.1px}
 .pick{display:flex;gap:4px;padding:5px;border-radius:18px;background:#33384a14}.pick button{flex:1;padding:8px 6px;border-radius:13px;background:none;font:400 20px/1 var(--pop);opacity:.65}.pick button[aria-pressed=true]{background:var(--hot);opacity:1}#langs button{font:700 18px/1 system-ui,"Hiragino Sans","PingFang SC",sans-serif}
 #prefs header{position:sticky;top:-16px;z-index:1;margin:-16px -18px 0;padding:14px 18px 8px;background:var(--card)}#look{margin-top:4px}#look canvas{display:block;width:100%;border-radius:14px}
 .skins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.skins button{padding:3px 3px 6px;border:3px solid transparent;border-radius:14px;background:#33384a14;font:400 15px/1.15 var(--pop)}.skins button[aria-pressed=true]{border-color:var(--hot);background:#ffe9d6;color:inherit}
 .skins button:lang(ja){font-size:12px}.skins span{white-space:nowrap}
 .skins canvas{display:block;width:100%;aspect-ratio:1;border-radius:9px;margin-bottom:4px}
-@media(max-width:360px){.skins{gap:6px}.skins button{font-size:14px}.skins button:lang(ja){font-size:10px}}
+@media(max-width:360px){.fold h3 button{font-size:18px;padding:6px 12px}.fold small{font-size:14px}.skins{gap:6px}.skins button{font-size:14px}.skins button:lang(ja){font-size:10px}}
 @media(min-width:560px) and (max-height:480px){#prefs>div{width:min(100%,640px)}.skins{grid-template-columns:repeat(8,1fr);gap:5px}.skins button{font-size:14px}.skins button:lang(ja){font-size:10px}#look{max-width:300px;margin:0 auto}}
 /* 建筑图鉴 */
 #book{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;gap:10px;padding:12px max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:#fff3d6;user-select:none;-webkit-user-select:none;animation:show .2s}
@@ -114,9 +116,9 @@ body.menu #end,body.menu #aim,body.menu #speed,body.menu #hud,body.menu .tag,bod
 <section id="book" role="dialog" aria-modal="true" data-l="book" aria-label="建筑图鉴" hidden><header><h2 data-t="book">建筑图鉴</h2><button id="shut" type="button" data-t="back">返回</button></header><div id="tabs" role="tablist"><button id="common" type="button" data-t="common" role="tab" aria-controls="shelf">普通建筑</button><button id="legend" type="button" data-t="legend" role="tab" aria-controls="shelf">传奇建筑</button></div><p id="tally"></p><ul id="shelf" tabindex="0" data-l="shelf" aria-label="建筑列表"></ul></section>
 <section id="prefs" role="dialog" aria-modal="true" data-l="settings" aria-label="设置" hidden><div class="card"><header><h2 data-t="settings">设置</h2><button id="done" type="button" data-t="back">返回</button></header>
 <div id="look"></div>
-<fieldset><legend data-t="hamster">仓鼠</legend><div id="hams" class="skins"></div></fieldset>
-<fieldset><legend data-t="wheel">滚轮</legend><div id="rims" class="skins"></div></fieldset>
-<fieldset><legend data-t="language">语言</legend><div id="langs" class="pick"></div></fieldset></div></section>
+<section class="fold"><h3><button type="button" aria-expanded="false" aria-controls="hams"><span><span data-t="hamster">仓鼠</span></span><small></small><i aria-hidden="true"></i></button></h3><div id="hams" class="skins" hidden></div></section>
+<section class="fold"><h3><button type="button" aria-expanded="false" aria-controls="rims"><span><span data-t="wheel">滚轮</span></span><small></small><i aria-hidden="true"></i></button></h3><div id="rims" class="skins" hidden></div></section>
+<section class="fold"><h3><button type="button" aria-expanded="false" aria-controls="langs"><span><b aria-hidden="true">🌐</b><span data-t="language">语言</span></span><small></small><i aria-hidden="true"></i></button></h3><div id="langs" class="pick" hidden></div></section></div></section>
 <div id="tip" class="card"> <i id="bar"></i></div>
 <script src="lang.js?v=2"></script>
 <script>
@@ -728,10 +730,14 @@ $('common').onclick=()=>shelf(false);$('legend').onclick=()=>shelf(true);$('shut
 addEventListener('keydown',e=>{if($('book').hidden)return;e.stopImmediatePropagation();if(e.code==='Escape')shutBook()});
 
 /* ---------- 设置 ---------- */
+const folds=[...document.querySelectorAll('.fold')];
+function unfold(f){for(const q of folds){const on=q===f;q.querySelector('h3 button').setAttribute('aria-expanded',on);q.lastElementChild.hidden=!on}f?.scrollIntoView({block:'nearest'})}
+for(const f of folds){const b=f.querySelector('h3 button'),box=f.lastElementChild;box.now=s=>b.querySelector('small').textContent=s;b.onclick=()=>{snd('click');unfold(box.hidden?f:null)}}
 // 皮肤：每种拍一张小图，最上面是现在这一身的合照
 const RACK={ham:$('hams'),wheel:$('rims')};
 for(const k in RACK)RACK[k].append(...SKINS[k.toUpperCase()].map(o=>{const b=document.createElement('button');b.type='button';b.dataset.id=o.id;b.append(document.createElement('span'));b.onclick=()=>{snd('click');wear(k,o)};return b}));
-function racks(){for(const k in RACK)for(const b of RACK[k].children){b.lastChild.textContent=LANG.t.skins[k][b.dataset.id];b.setAttribute('aria-pressed',b.dataset.id===skin[k].id)}}
+function racks(){for(const k in RACK)for(const b of RACK[k].children){b.lastChild.textContent=LANG.t.skins[k][b.dataset.id];b.setAttribute('aria-pressed',b.dataset.id===skin[k].id)}
+  $('hams').now(LANG.t.skins.ham[skin.ham.id]);$('rims').now(LANG.t.skins.wheel[skin.wheel.id]);$('langs').now(LANG.LIST.find(o=>o.id===LANG.id).n)}
 const posed=(o,ry,y=0)=>{o.rotation.y=ry;o.position.y=y;return o},rim=(w,ry=-.45)=>posed(mesh(hubGeo(me.c,me.c2,w)),ry,HUB+.06);
 function portrait(){const g=new T3.Group(),h=hamster(skin.ham);h.position.set(0,-HUB+.1,.35);const w=rim(skin.wheel,.12);w.add(h);g.add(w);shoot([{id:'look',o:g,bg:'#cdeaf7',pad:1.08}],4,688,290);$('look').append(photos.look)}
 function wear(k,o){skin[k]=o;store.set('skin-'+k,o.id);me.dress(skin.ham,skin.wheel);racks();hud();portrait()}
@@ -741,7 +747,7 @@ function fitting(){
 function relang(){racks();$('go').textContent=LANG.t.go(touch);showBest();howTo();hud();for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.id===LANG.id);dirty=2;if(document.fonts)document.fonts.ready.then(()=>dirty=2)}
 $('langs').append(...LANG.LIST.map(o=>{const b=document.createElement('button');b.type='button';b.lang=o.tag;b.dataset.id=o.id;b.textContent=o.n;b.onclick=()=>{snd('click');LANG.save(o.id);relang()};return b}));
 function shutPrefs(){$('prefs').hidden=true;$('start').inert=false;$('set').focus({preventScroll:true})}
-$('set').onclick=e=>{e.stopPropagation();if(!paused||opening||over)return;initAudio();snd('click');$('prefs').hidden=false;$('start').inert=true;fitting();$('done').focus({preventScroll:true})};
+$('set').onclick=e=>{e.stopPropagation();if(!paused||opening||over)return;initAudio();snd('click');$('prefs').hidden=false;$('start').inert=true;unfold(null);fitting();$('done').focus({preventScroll:true})};
 $('done').onclick=shutPrefs;$('prefs').onclick=e=>{if(e.target===$('prefs'))shutPrefs()};
 addEventListener('keydown',e=>{if($('prefs').hidden)return;e.stopImmediatePropagation();if(e.code==='Escape')shutPrefs()});
 
