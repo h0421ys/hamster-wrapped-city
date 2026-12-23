@@ -41,6 +41,7 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 @keyframes pull{0%{transform:none}24%{transform:translateY(38px)}100%{transform:translateY(-150vh)}}
 #start.out{pointer-events:none}#start.out::before{opacity:0}#start.out #sign{animation:pull .62s cubic-bezier(.45,0,.85,.45) forwards}#start.out #go,#start.out #best,#start.out #mode{animation:none;opacity:0;transition:opacity .1s}
 #end{position:fixed;right:12px;top:12px;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 20px/1 "ZCOOL KuaiLe",system-ui;padding:6px 18px}
+#aim{display:none;position:fixed;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));min-width:84px;min-height:60px;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 22px/1 "ZCOOL KuaiLe",system-ui;touch-action:manipulation}body.run #aim{display:block}
 #over{position:fixed;inset:0;display:grid;place-items:center;z-index:5;overflow:hidden}
 #over::before{content:"";position:absolute;inset:0;background:#ffffff70;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:show .35s;transition:opacity .4s .18s}
 #board{position:relative;width:min(88vw,360px);padding:18px 22px 14px;text-align:center;border:4px solid var(--ink);animation:drop .62s cubic-bezier(.3,1.35,.5,1)}
@@ -53,7 +54,7 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #again{width:100%;min-height:54px;background:var(--hot);color:#fff;font:400 26px/1 "ZCOOL KuaiLe",system-ui}#again:hover{background:#f0573a}
 @keyframes drop{0%{transform:translateY(-130vh)}100%{transform:none}}@keyframes show{0%{opacity:0}}
 #over.out{pointer-events:none}#over.out::before{opacity:0}#over.out #board{animation:pull .62s cubic-bezier(.45,0,.85,.45) forwards}
-body.menu #end,body.menu #hud,body.menu .tag,body.menu #tip,body.menu #toast{visibility:hidden}
+body.menu #end,body.menu #aim,body.menu #hud,body.menu .tag,body.menu #tip,body.menu #toast{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#sign,#go,#board{animation:none}}
 [hidden]{display:none!important}
 </style>
@@ -63,6 +64,7 @@ body.menu #end,body.menu #hud,body.menu .tag,body.menu #tip,body.menu #toast{vis
 <section id="hud" class="card"><svg viewBox="-50 -50 100 100" id="ring" aria-hidden="true"></svg><div><h1 id="lv">第 1 圈</h1></div></section>
 <div id="toast" role="status"></div>
 <button id="end">结束</button>
+<button id="aim">校准</button>
 <section id="over" hidden aria-label="结算"><div id="board" class="card"><i></i><i></i>
 <p id="newbest">新纪录！</p><svg id="cut" viewBox="-46 -46 92 92" aria-hidden="true"></svg><h2 id="top"></h2><p id="old"></p><dl id="stats"></dl><button id="again">再卷一次</button></div></section>
 <div id="start" role="button" tabindex="0" aria-label="鼠你最卷，点击开卷"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><button id="mode" type="button" role="switch" aria-checked="false" aria-label="运动模式"><span>普通模式</span><span>运动模式</span></button><p id="best"></p></div>
@@ -297,7 +299,7 @@ class Wheel{
     this.g+=(sizeOf(this.n)-this.g)*Math.min(1,dt*3);
     const flying=this.air>0||this.vy>0;let turn=0;
     if(dir!==null&&!this.stun&&!flying){const d=wrap(dir-this.h),m=3.6*(1+.6*this.rush)*dt;turn=clamp(d,-m,m);this.h=mod(this.h+turn);
-      this.v+=((4.6+RAD[this.lv-1]*Math.pow(this.g,.85)*1.7)*thr*(1+RUSH_SPEED*this.rush)*(Math.abs(d)>1.6?.45:1)-this.v)*Math.min(1,dt*(3.5+2*this.rush))}
+      this.v+=((4.6+RAD[this.lv-1]*Math.pow(this.g,.85)*1.7)*thr*(1+(this===me&&jogging()?JOG_SPEED:RUSH_SPEED)*this.rush)*(Math.abs(d)>1.6?.45:1)-this.v)*Math.min(1,dt*(3.5+2*this.rush))}
     else this.v*=Math.exp(-dt*(this.stun?2:2.4));
     const fx=Math.cos(this.h),fz=-Math.sin(this.h),kd=Math.exp(-dt*(flying?.5:3.5));
     this.x+=(fx*this.v+this.kx)*dt;this.z+=(fz*this.v+this.kz)*dt;this.kx*=kd;this.kz*=kd;
@@ -355,6 +357,7 @@ class Wheel{
   jog(dt){
     const spm=legs.cad.get(performance.now()),k=spm?clamp((spm-JOG)/(SPRINT-JOG),0,1):0;
     this.coast=false;this.going=false;this.rush+=(k-this.rush)*Math.min(1,dt*(spm?4:6));this.detour-=dt;
+    if(this.aim){const d=wrap(AHEAD-this.h),m=9*dt;if(spm||Math.abs(d)<=m)this.aim=false;this.h=mod(this.h+(spm?0:clamp(d,-m,m)))} // 站着按校准，也会当场转过去
     if(!spm){this.v*=Math.exp(-dt*4);if(Math.abs(this.v)<.3)this.v=0;return[null,1]}
     return[this.detour>0?this.dir:mod(AHEAD+legs.face.get()),clamp((spm-40)/(JOG-40),.6,1)]}
   /* 电脑仓鼠：打不过就跑，偶尔追比自己小的，平时找楼卷 */
@@ -395,8 +398,9 @@ class Wheel{
 /* ---------- 对战：GAP1 圈以上撞飞，GAP2 圈以上碾扁 ---------- */
 const LEG0=20,LEG1=46; // 腿速（弧度/秒）：第 1 圈、上限
 /* 冲刺：只有陀螺仪操控时才会积攒。保持倾斜越久越快，倾得越多攒得越快；放平或急转弯就掉下来 */
+const JOG_SPEED=2.7; // 运动模式冲刺满时：速度 +270%
 const RUSH_SPEED=1.7,RUSH_KNOCK=3.4; // 冲刺满时：速度 +170%，撞飞和被撞飞的力度 +340%
-const AHEAD=Math.PI/2+YAW; // 运动模式：开始跑时面朝的方向，对应屏幕正上方
+const AHEAD=Math.PI/2; // 运动模式的正前方：沿着马路往屏幕斜上方
 const JOG=100,SPRINT=150; // 运动模式：每分钟 100 步是走路速度，往上越来越快，150 步（慢跑）就到顶
 const DEAD=.07; // 死区：倾斜约 4 度以内当作平放
 const GAP1=.75,GAP2=2,TAPS=12,debris=[];
@@ -448,7 +452,7 @@ async function open(){
   setTimeout(()=>{$('start').hidden=true;opening=false},900)}
 $('start').onclick=open;
 function setMode(m){
-  if(!paused||opening||over)return;mode=m;$('mode').setAttribute('aria-checked',m==='run');best=+store.get(bestKey())||0;showBest();
+  if(!paused||opening||over)return;mode=m;document.body.classList.toggle('run',m==='run');$('mode').setAttribute('aria-checked',m==='run');best=+store.get(bestKey())||0;showBest();
   wheels.length=1;if(m==='play')wheels.push(...rivals);for(const w of rivals){w.rig.visible=m==='play';w.tag.style.display=m==='play'?'':'none'}
   reset(1)}
 $('mode').onclick=e=>{e.stopPropagation();setMode(mode==='run'?'play':'run')};
@@ -464,6 +468,8 @@ function again(){
   if(!over||opening)return;opening=true;initAudio();awake();$('over').className='out';setTimeout(()=>snd('pull'),130);reset(1);
   setTimeout(()=>{over=paused=false;last=performance.now();document.body.classList.remove('menu');$('c').focus({preventScroll:true})},470);
   setTimeout(()=>{$('over').hidden=true;opening=false;showBest()},900)}
+// 校准：把现在面朝的方向当作正前方
+$('aim').onclick=()=>{if(paused)return;legs.face.reset();legs.face.get();me.detour=0;me.aim=true;snd('click')};
 $('end').onclick=endGame;$('again').onclick=again;
 
 /* ---------- 界面 ---------- */
