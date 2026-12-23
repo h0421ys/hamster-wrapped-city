@@ -44,7 +44,7 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #how{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));margin:0;text-align:center;font:400 20px/1.3 var(--pop);-webkit-text-stroke:5px #fffdf6;paint-order:stroke fill}
 .mode{position:relative;display:flex;gap:4px;padding:5px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 #33384a40;font:400 20px/1 var(--pop)}button.mode:hover{background:var(--card)}
 .flip{position:relative;display:flex;gap:10px;align-items:center;padding:6px 8px 6px 16px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 #33384a40;font:400 20px/1 var(--pop)}.flip:hover{background:var(--card)}
-.flip i{width:52px;height:30px;border-radius:15px;background:#33384a40;transition:background .15s}.flip i::before{content:"";display:block;width:24px;height:24px;margin:3px;border-radius:50%;background:#fff;transition:transform .15s}.flip[aria-checked=true] i{background:var(--hot)}.flip[aria-checked=true] i::before{transform:translateX(22px)}body:not(.run) #pilot,body.run.pilot #aim{display:none}#flips{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:10px}.flip{justify-content:space-between}
+.flip i{width:52px;height:30px;border-radius:15px;background:#33384a40;transition:background .15s}.flip i::before{content:"";display:block;width:24px;height:24px;margin:3px;border-radius:50%;background:#fff;transition:transform .15s}.flip[aria-checked=true] i{background:var(--hot)}.flip[aria-checked=true] i::before{transform:translateX(22px)}
 #board .mode{margin:0 auto 12px;background:#33384a14;box-shadow:none}
 .mode span{padding:10px 16px;border-radius:13px;opacity:.6}.mode[aria-checked=false] span:first-child,.mode[aria-checked=true] span:last-child{background:var(--hot);color:#fff;opacity:1}
 @keyframes sway{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg) translateY(7px)}}
@@ -53,6 +53,8 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #start.out{pointer-events:none}#start.out::before{opacity:0}#start.out #sign{animation:pull .62s cubic-bezier(.45,0,.85,.45) forwards}#start.out #go,#start.out #best,#start.out .mode,#start.out .flip,#start.out #album,#start.out #set,#start.out #how{animation:none;opacity:0;transition:opacity .1s}
 #end{position:fixed;right:12px;top:12px;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 20px/1 var(--pop);padding:6px 18px}
 #aim{display:none;position:fixed;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));min-width:84px;min-height:60px;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 22px/1 var(--pop);touch-action:manipulation}body.run #aim{display:block}
+/* 自动寻路开关在最角落，校准在它上面；打开后用不到校准，就收起来 */
+#pilot{display:none;position:fixed;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));min-height:60px;touch-action:manipulation}body.run #pilot{display:flex}body.run #aim{bottom:calc(90px + env(safe-area-inset-bottom))}body.run.pilot #aim{display:none}
 #over{position:fixed;inset:0;display:grid;place-items:center;z-index:5;overflow:hidden}
 #over::before{content:"";position:absolute;inset:0;background:#ffffff70;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:show .35s;transition:opacity .4s .18s}
 #home,#album,#set{position:absolute;right:12px;top:12px;z-index:1;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 20px/1 var(--pop);padding:6px 18px}#over.out #home{opacity:0}#set{right:auto;left:12px}
@@ -92,13 +94,13 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #again{width:100%;min-height:54px;background:var(--hot);color:#fff;font:400 26px/1 var(--pop)}#again:hover{background:#f0573a}
 @keyframes drop{0%{transform:translateY(-130vh)}100%{transform:none}}@keyframes show{0%{opacity:0}}
 #over.out{pointer-events:none}#over.out::before{opacity:0}#over.out #board{animation:pull .62s cubic-bezier(.45,0,.85,.45) forwards}
-body.menu #end,body.menu #aim,body.menu #speed,body.menu #hud,body.menu .tag,body.menu #tip,body.menu #toast{visibility:hidden}
+body.menu #end,body.menu #aim,body.menu #pilot,body.menu #speed,body.menu #hud,body.menu .tag,body.menu #tip,body.menu #toast{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#sign,#go,#board{animation:none}}
 /* 电脑上窗口不够高时缩小 logo，免得最下面的玩法说明压到限时开关 */
 @media(min-width:600px) and (max-height:860px){#sign{width:46vh}}
 /* 矮屏幕：结算牌收紧；手机横放时左右两栏 */
-@media(max-height:680px){#home,#album,#set{right:6px;top:6px;padding:6px 10px;font-size:18px}#set{right:auto;left:6px}#board{margin-top:24px}#start{gap:10px;padding-bottom:44px}#flips{gap:7px}#start .mode span{padding:8px 16px}#sign{width:min(76vw,44vh)}#board{padding:10px 20px}#board h2{font-size:36px}#cut{width:min(34vw,18vh,130px)}#stats{margin:6px 0 10px}#stats div{padding:2px}}
-@media(max-height:480px){#flips{flex-direction:row}#start{gap:8px;padding-bottom:34px}#sign{width:min(60vw,46vh)}#go{font-size:34px;-webkit-text-stroke-width:7px}#how{bottom:calc(8px + env(safe-area-inset-bottom))}#best{min-height:0;font-size:17px}#start .mode,.flip{font-size:17px;min-height:38px;padding-top:3px;padding-bottom:3px}#start .mode span{padding:8px 14px}
+@media(max-height:680px){#home,#album,#set{right:6px;top:6px;padding:6px 10px;font-size:18px}#set{right:auto;left:6px}#board{margin-top:24px}#start{gap:12px;padding-bottom:44px}#sign{width:min(76vw,44vh)}#board{padding:10px 20px}#board h2{font-size:36px}#cut{width:min(34vw,18vh,130px)}#stats{margin:6px 0 10px}#stats div{padding:2px}}
+@media(max-height:480px){#start{gap:8px;padding-bottom:34px}#sign{width:min(60vw,46vh)}#go{font-size:34px;-webkit-text-stroke-width:7px}#how{bottom:calc(8px + env(safe-area-inset-bottom))}#best{min-height:0;font-size:17px}#start .mode,.flip{font-size:17px;min-height:38px;padding-top:3px;padding-bottom:3px}#start .mode span{padding:8px 14px}
 #home,#album,#set{right:4px;padding:6px;font-size:17px}#set{right:auto;left:4px}#book{gap:6px;padding-top:6px}#book h2{font-size:24px}#board{margin-top:0;width:min(calc(100vw - 116px),620px);display:grid;grid-template-columns:1fr 1.3fr;column-gap:22px;align-items:center}#board>:not(i){grid-column:1}#board>#stats,#board>.mode,#board>#again{grid-column:2}#stats{grid-row:1/4}#board>.mode{grid-row:4}#again{grid-row:5}#cut{width:min(24vw,40vh)}}
 [hidden]{display:none!important}
 </style>
@@ -110,9 +112,10 @@ body.menu #end,body.menu #aim,body.menu #speed,body.menu #hud,body.menu .tag,bod
 <div id="toast" role="status"></div>
 <button id="end" data-t="end">结束</button>
 <button id="aim" data-t="aim">校准</button>
+<button id="pilot" class="flip" type="button" role="switch" aria-checked="false"><span data-t="pilot">自动寻路</span><i></i></button>
 <section id="over" hidden data-l="results" aria-label="结算"><button id="home" data-t="home">首页</button><div id="board" class="card"><i></i><i></i>
 <p id="newbest" data-t="newbest">新纪录！</p><svg id="cut" viewBox="-46 -46 92 92" aria-hidden="true"></svg><h2 id="top"></h2><p id="old"></p><dl id="stats"></dl><button class="mode" type="button" role="switch" aria-checked="false" data-l="run" aria-label="运动模式"><span data-t="normal">普通模式</span><span data-t="run">运动模式</span></button><button id="again" data-t="again">再卷一次</button></div></section>
-<div id="start" role="button" tabindex="0"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><button class="mode" type="button" role="switch" aria-checked="false" data-l="run" aria-label="运动模式"><span data-t="normal">普通模式</span><span data-t="run">运动模式</span></button><p id="best"></p><div id="flips"><button id="timed" class="flip" type="button" role="switch" aria-checked="false"><span data-t="timed">限时 3 分钟</span><i></i></button><button id="pilot" class="flip" type="button" role="switch" aria-checked="false"><span data-t="pilot">自动寻路</span><i></i></button></div><p id="how"></p><button id="set" type="button" data-t="settings">设置</button><button id="album" type="button" data-t="album">图鉴</button></div>
+<div id="start" role="button" tabindex="0"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><button class="mode" type="button" role="switch" aria-checked="false" data-l="run" aria-label="运动模式"><span data-t="normal">普通模式</span><span data-t="run">运动模式</span></button><p id="best"></p><button id="timed" class="flip" type="button" role="switch" aria-checked="false"><span data-t="timed">限时 3 分钟</span><i></i></button><p id="how"></p><button id="set" type="button" data-t="settings">设置</button><button id="album" type="button" data-t="album">图鉴</button></div>
 <section id="book" role="dialog" aria-modal="true" data-l="book" aria-label="建筑图鉴" hidden><header><h2 data-t="book">建筑图鉴</h2><button id="shut" type="button" data-t="back">返回</button></header><div id="tabs" role="tablist"><button id="common" type="button" data-t="common" role="tab" aria-controls="shelf">普通建筑</button><button id="legend" type="button" data-t="legend" role="tab" aria-controls="shelf">传奇建筑</button></div><p id="tally"></p><ul id="shelf" tabindex="0" data-l="shelf" aria-label="建筑列表"></ul></section>
 <section id="prefs" role="dialog" aria-modal="true" data-l="settings" aria-label="设置" hidden><div class="card"><header><h2 data-t="settings">设置</h2><button id="done" type="button" data-t="back">返回</button></header>
 <div id="look"></div>
@@ -508,7 +511,8 @@ class Wheel{
   step(dt){
     if(this.host)return this.stuck(dt);
     let dir=null,thr=1;if(this.bot){dir=this.ai(dt);thr=.8}else if(jogging()){[dir,thr]=this.jog(dt)}else{dir=want();thr=want.thr;this.coast=false;
-      if(dir!==null){this.going=true;this.face=null}else if(this.going){dir=this.face===null?this.h:this.face;thr=.75;this.coast=true}} // 开始滚以后，手机放平或松手也会朝着面前继续滚
+      if(dir!==null){this.going=true;this.face=null}else if(this.going){dir=this.face===null?this.h:this.face;thr=.75;this.coast=true} // 开始滚以后，手机放平或松手也会朝着面前继续滚
+      if(dir!==null&&this===me&&mode==='run'&&guide.on)dir=mod(pilot.seek(this.probe(),items,dt))} // 运动模式没有动作感应时（电脑、拖动），方向也能交给自动寻路
     if(this===me&&!jogging()){const T=want.tilt,sharp=dir!==null&&Math.abs(wrap(dir-this.h))>1.1;
       this.rush=clamp(this.rush+(T>0&&!sharp&&!this.stun?(.2+.64*T)*dt:-(sharp?1.4:.8)*dt),0,1)}
     for(const k of['stun','safe','hit'])this[k]=Math.max(0,this[k]-dt);this.cool-=dt;
@@ -558,7 +562,7 @@ class Wheel{
         if(this.done||this.cool>0)continue;
         this.cool=(it.K.need>1?.3:.08)/Math.pow(this.g,1.6)/(1+3*this.rush);
         this.attach(it.K,it.v,-Math.PI/2+.5-this.roll,pose(it,true));items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],6,1);if(this===me){const S=this.st;if(it.K.need>1&&it.K!==KIND.court&&it.K!==KIND.pool&&it.K!==KIND.bigseed)S.homes++;S.kinds[it.k]=(S.kinds[it.k]||0)+1;if(it.K.need>1)collected(it.k);if(it.K.need<2||this.g<1.6||rnd()<.5)snd('pick',it.K.need);if(it.K.from)toast(LANG.t.got(nameOf(it.k)));hud()}}
-      else if(this===me&&jogging())this.slide(it,fx,fz);
+      else if(this===me&&(jogging()||mode==='run'&&guide.on))this.slide(it,fx,fz);
       else if(this.v>0&&dx*fx+dz*fz>0){this.x-=fx*.25;this.z-=fz*.25;
         if(this.v>2){it.shake=1;this.stun=.3;if(this===me){snd('bonk');if(this.coast)this.face=mod(this.h+(rnd()<.5?1.9:-1.9));else toast(LANG.t.big(nameOf(it.k),it.K.from||it.K.need))}else{this.detour=.9;this.dir=this.h+(rnd()<.5?1.7:-1.7)}puff(this.x+cx,1.2,this.z+cz,'#ffd573',5,1)}
         this.v=-this.v*.55;this.rush*=.3}}}
@@ -583,14 +587,15 @@ class Wheel{
     for(let i=this.squash.length-1;i>=0;i--){const A=this.squash[i];A.t=Math.min(1,A.t+dt/.6);const c=A.t-1,k=1+2.7*c*c*c+1.7*c*c,P=A.o.geometry.attributes.position;
       if(this.seen||A.t===1)for(let j=0;j<A.to.length;j++)P.array[j]=A.from[j]+(A.to[j]-A.from[j])*k;P.needsUpdate=true;if(A.t===1)this.squash.splice(i,1)}}
 
+  // 交给 pilot 找路用的滚轮资料
+  probe(){return{x:this.x,z:this.z,h:this.h,v:Math.max(0,this.v),R:this.r,W:this.w,g:this.g,turn:3.6*(1+.6*this.rush),cruise:4.6+RAD[this.lv-1]*Math.pow(this.g,.85)*1.7,can:i=>can(this,i.K),worth:i=>i.K.need===1&&this.g>BIG?0:clamp(i.K.len/(RAD[this.lv-1]+1),.2,2.4)}}
   /* 运动模式：步频决定滚多快，面朝方向决定往哪滚；脚一停就停。打开自动寻路时，方向交给 pilot */
   jog(dt){
     const spm=legs.cad.get(performance.now()),k=spm?clamp((spm-JOG)/(SPRINT-JOG),0,1):0,turn=(d,s)=>{const m=s*dt;this.h=mod(this.h+clamp(d,-m,m));return Math.abs(d)<=m};
     this.coast=false;this.going=false;this.rush+=(k-this.rush)*Math.min(1,dt*(spm?k>this.rush?4:2.2:6)); // 加速快，减速慢一点，步子忽快忽慢时速度不会一抽一抽
     if(this.aim&&(spm||turn(wrap(AHEAD-this.h),9)))this.aim=false; // 站着按校准，也会当场转过去
     if(!spm){this.v*=Math.exp(-dt*4);if(Math.abs(this.v)<.3)this.v=0;if(!guide.on&&!this.aim&&legs.face.ready)turn(wrap(AHEAD+legs.face.get()-this.h),5);return[null,1]} // 站着转身，仓鼠也原地跟着转，起步就是对的方向
-    const w={x:this.x,z:this.z,h:this.h,v:Math.max(0,this.v),R:this.r,W:this.w,g:this.g,turn:3.6*(1+.6*this.rush),cruise:4.6+RAD[this.lv-1]*Math.pow(this.g,.85)*1.7,can:i=>can(this,i.K),worth:i=>i.K.need===1&&this.g>BIG?0:clamp(i.K.len/(RAD[this.lv-1]+1),.2,2.4)};
-    return[mod(guide.on?pilot.seek(w,items,dt):pilot.around(w,AHEAD+legs.face.get(spm),items)),clamp((spm-40)/(JOG-40),.6,1)]}
+    return[mod(guide.on?pilot.seek(this.probe(),items,dt):pilot.around(this.probe(),AHEAD+legs.face.get(spm),items)),clamp((spm-40)/(JOG-40),.6,1)]}
   /* 电脑仓鼠：打不过就跑，偶尔追比自己小的，平时找楼卷 */
   ai(dt){
     this.think-=dt;this.detour-=dt;if((this.madT-=dt)<0){this.madT=6;this.mad=rnd()<.3}
@@ -666,7 +671,7 @@ let auto=0,paused=true,opening=false;
 function reset(n=1){
   hour=DAWN;year=first=SPRING<0?Math.floor(Math.random()*4):SPRING;seen.x=undefined; // 每一局都从早上开始，季节随机
   for(const w of[me,...rivals])if(w.host){w.host=null;scene.add(w.rig);w.rig.scale.set(1,1,1)}
-  me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset();pilot.reset()}me.going=false;me.face=null;me.st={kinds:{},homes:0,vmax:0,moved:false,crush:0,fly:0,time:0,top:n,best0:best};items=[];cells.clear();bag=[];salt=Math.floor(Math.random()*1e9);seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
+  me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset();pilot.reset()}me.going=false;me.face=null;me.st={auto:guide.on,kinds:{},homes:0,vmax:0,moved:false,crush:0,fly:0,time:0,top:n};best=me.st.best0=+store.get(bestKey())||0;items=[];cells.clear();bag=[];salt=Math.floor(Math.random()*1e9);seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
   wheels.slice(1).forEach((w,i)=>w.build(n<3?1:Math.max(1,n+[-2,0,1][i]),-10+[26,-24,8][i]*me.g,9.5+[-PZ,PZ,2*PZ][i]*Math.ceil(me.g)));
   stream(true);if(n===1){put('seed',-3,9.5);put('cone',1,9.7);put('seed',5,9.3);put('cone',9,9.5)}
   if(paused)dirty=3;tip('');$('toast').style.opacity=0;hud();kmh=0;countdown()}
@@ -675,7 +680,7 @@ function reset(n=1){
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 // 限时：从仓鼠第一次滚起来开始倒数，到点直接结算
 const LIMIT=180;let timed=false;
-const bestKey=()=>(mode==='run'?guide.on?'best-run-auto':'best-run':'best')+(timed?'-3min':''); // 两个模式、限时和不限时、自动寻路，各记各的最高纪录
+const bestKey=()=>(mode==='run'?me.st.auto?'best-run-auto':'best-run':'best')+(timed?'-3min':''); // 两个模式、限时和不限时，各记各的最高纪录；这一局只要开过自动寻路，就记到自动寻路那一份
 let best=+store.get('best')||0,dirty=3;
 for(const k of['ham','wheel'])skin[k]=SKINS[k](store.get('skin-'+k));me.dress(skin.ham,skin.wheel);
 function showBest(){$('best').textContent=best>1?LANG.t.best(best):''}
@@ -695,8 +700,9 @@ function setMode(m){
   wheels.length=1;if(m==='play')wheels.push(...rivals);for(const w of rivals){w.rig.visible=m==='play';w.tag.style.display=m==='play'?'':'none';w.mark.visible=false}
   if(!over)reset(1)} // 在结算页切换时先不动画面，点“再卷一次”才重新开始
 $('timed').onclick=e=>{e.stopPropagation();if(!paused||opening||over)return;timed=!timed;$('timed').setAttribute('aria-checked',timed);best=+store.get(bestKey())||0;showBest();reset(1)};
-// 自动寻路：只在运动模式出现。打开后只管跑，方向由仓鼠自己找，所以校准按钮也收起来
-$('pilot').onclick=e=>{e.stopPropagation();if(!paused||opening||over)return;guide.on=!guide.on;$('pilot').setAttribute('aria-checked',guide.on);document.body.classList.toggle('pilot',guide.on);howTo();best=+store.get(bestKey())||0;showBest();reset(1)};
+// 自动寻路：运动模式里右下角的开关，跑到一半也能开关，下一局沿用。打开后只管跑，方向由仓鼠自己找
+$('pilot').onclick=e=>{if(paused)return;guide.on=!guide.on;$('pilot').setAttribute('aria-checked',guide.on);document.body.classList.toggle('pilot',guide.on);pilot.reset();snd('click');howTo();if(e.detail)$('c').focus({preventScroll:true});
+  const S=me.st;if(guide.on&&!S.auto){S.auto=true;best=S.best0=+store.get(bestKey())||0;if(S.top>best&&S.top>1){best=S.top;store.set(bestKey(),best)}}};
 function countdown(){const n=Math.max(0,Math.ceil(LIMIT-me.st.time)),t=`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`,L=$('left');L.hidden=!timed;if(!timed||L.textContent===t)return;L.textContent=t;L.classList.toggle('low',n<=10);if(n&&n<=10)snd('click')}
 for(const b of modeBtns)b.onclick=e=>{e.stopPropagation();setMode(mode==='run'?'play':'run')};
 /* ---------- 结束和结算 ---------- */
