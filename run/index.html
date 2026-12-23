@@ -72,6 +72,7 @@ addEventListener('error',()=>{if(window.game)return;const g=document.getElementB
 </script>
 <script src="three.min.js"></script>
 <script src="run/cadence.js"></script>
+<script src="run/facing.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id), T3=window.THREE;
@@ -336,7 +337,7 @@ class Wheel{
         this.cool=(it.K.need>1?.3:.08)/Math.pow(this.g,1.6)/(1+3*this.rush);
         this.attach(it.K,it.v,-Math.PI/2+.5-this.roll,pose(it,true));items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],6,1);if(this===me){const S=this.st;S.total++;S.kinds[it.K.n]=(S.kinds[it.K.n]||0)+1;if(it.K.need<2||this.g<1.6||rnd()<.5)snd('pick',it.K.need);hud()}}
       else if(this.v>0&&dx*fx+dz*fz>0){this.x-=fx*.25;this.z-=fz*.25;
-        if(this.v>2){it.shake=1;this.stun=.3;if(this===me&&legs.on){snd('bonk');this.detour=.9;this.dir=this.h+(rnd()<.5?1.7:-1.7)}else if(this===me){snd('bonk');if(this.coast)this.face=mod(this.h+(rnd()<.5?1.9:-1.9));else toast(`${it.K.n}还太大，要第 ${it.K.need} 圈`)}else{this.detour=.9;this.dir=this.h+(rnd()<.5?1.7:-1.7)}puff(this.x+cx,1.2,this.z+cz,'#ffd573',5,1)}
+        if(this.v>2){it.shake=1;this.stun=.3;if(this===me&&legs.on){snd('bonk');this.detour=.7;this.dir=this.h+(-dx*fz+dz*fx>0?1.5:-1.5)}else if(this===me){snd('bonk');if(this.coast)this.face=mod(this.h+(rnd()<.5?1.9:-1.9));else toast(`${it.K.n}还太大，要第 ${it.K.need} 圈`)}else{this.detour=.9;this.dir=this.h+(rnd()<.5?1.7:-1.7)}puff(this.x+cx,1.2,this.z+cz,'#ffd573',5,1)}
         this.v=-this.v*.55;this.rush*=.3}}}
   // 卷曲动画：从楼底到楼顶依次弯上轮圈；压实动画：各层往里缩，带一点回弹
   curl(dt){
@@ -349,11 +350,12 @@ class Wheel{
     for(let i=this.squash.length-1;i>=0;i--){const A=this.squash[i];A.t=Math.min(1,A.t+dt/.6);const c=A.t-1,k=1+2.7*c*c*c+1.7*c*c,P=A.o.geometry.attributes.position;
       for(let j=0;j<A.to.length;j++)P.array[j]=A.from[j]+(A.to[j]-A.from[j])*k;P.needsUpdate=true;if(A.t===1)this.squash.splice(i,1)}}
 
-  /* 运动模式：仓鼠自己找楼卷，步频决定滚多快；脚一停，轮子就慢慢停下 */
+  /* 运动模式：步频决定滚多快，面朝方向决定往哪滚；脚一停就停 */
   jog(dt){
     const spm=legs.cad.get(performance.now()),k=spm?clamp((spm-JOG)/(SPRINT-JOG),0,1):0;
-    this.coast=false;this.going=false;this.rush+=(k-this.rush)*Math.min(1,dt*1.5);
-    return spm?[this.ai(dt),clamp((spm-50)/(JOG-50),.4,1)]:[null,1]}
+    this.coast=false;this.going=false;this.rush+=(k-this.rush)*Math.min(1,dt*(spm?1.5:6));this.detour-=dt;
+    if(!spm){this.v*=Math.exp(-dt*4);if(Math.abs(this.v)<.3)this.v=0;return[null,1]}
+    return[this.detour>0?this.dir:mod(AHEAD+legs.face.get()),clamp((spm-50)/(JOG-50),.4,1)]}
   /* 电脑仓鼠：打不过就跑，偶尔追比自己小的，平时找楼卷 */
   ai(dt){
     this.think-=dt;this.detour-=dt;if((this.madT-=dt)<0){this.madT=6;this.mad=rnd()<.3}
@@ -393,6 +395,7 @@ class Wheel{
 const LEG0=20,LEG1=46; // 腿速（弧度/秒）：第 1 圈、上限
 /* 冲刺：只有陀螺仪操控时才会积攒。保持倾斜越久越快，倾得越多攒得越快；放平或急转弯就掉下来 */
 const RUSH_SPEED=1.7,RUSH_KNOCK=3.4; // 冲刺满时：速度 +170%，撞飞和被撞飞的力度 +340%
+const AHEAD=Math.PI/2+YAW; // 运动模式：开始跑时面朝的方向，对应屏幕正上方
 const JOG=115,SPRINT=180; // 运动模式：每分钟 115 步以下是走路速度，往上越来越快，180 步到顶
 const DEAD=.07; // 死区：倾斜约 4 度以内当作平放
 const GAP1=.75,GAP2=2,TAPS=12,debris=[];
@@ -421,7 +424,7 @@ const wheels=[me]; // 运动模式没有对手，玩家不用盯着屏幕
 let auto=0,paused=true,opening=false;
 function reset(n=1){
   for(const w of wheels)if(w.host){w.host=null;scene.add(w.rig);w.rig.scale.set(1,1,1)}
-  me.build(n,-10,9.5);me.going=false;me.face=null;me.st={kinds:{},total:0,crush:0,fly:0,time:0,top:n,best0:best};items=[];cells.clear();seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
+  me.build(n,-10,9.5);me.h=AHEAD;legs.face.reset();me.going=false;me.face=null;me.st={kinds:{},total:0,crush:0,fly:0,time:0,top:n,best0:best};items=[];cells.clear();seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
   wheels.slice(1).forEach((w,i)=>w.build(n<3?1:Math.max(1,n+[-2,0,1][i]),-10+[26,-24,8][i]*me.g,9.5+[-PZ,PZ,2*PZ][i]*Math.ceil(me.g)));
   stream(true);if(n===1){put('seed',-3,9.5);put('cone',1,9.7);put('tree',5,9.3);put('seed',9,9.5)}
   if(paused)dirty=3;tip('');$('toast').style.opacity=0;hud()}
@@ -565,27 +568,23 @@ cv.onpointerup=cv.onpointercancel=()=>drag=null;
 /* 陀螺仪：手机屏幕朝上平放＝不动。用重力在屏幕平面上的分量算倾斜方向和大小；手指拖动时以拖动为准 */
 const gyro={on:false,x:0,y:0,seen:false,busy:false,off:false};let perms=null,mstate='',permsReady=!(window.claude&&claude.use);
 const touch=matchMedia('(pointer:coarse)').matches;
-function onTilt(e){
-  if(e.beta===null||e.gamma===null)return;gyro.seen=true;if(!gyro.on)return;
-  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,x=Math.cos(b)*Math.sin(g),y=Math.sin(b),a=((screen.orientation?screen.orientation.angle:window.orientation)||0)%360;
-  const[sx,sy]=a===90?[y,-x]:a===180?[-x,-y]:a===270||a===-90?[-y,x]:[x,y];
-  gyro.x+=(sx-gyro.x)*.4;gyro.y+=(sy-gyro.y)*.4;if(auto&&Math.hypot(gyro.x,gyro.y)>DEAD)begin()}
-// 运动模式：不看倾斜，只从震动里数步频
-const legs={on:false,cad:makeCadence()};
+function onTurn(e){legs.face.add(performance.now(),e.alpha??NaN,e.beta??NaN,e.gamma??NaN,(screen.orientation?screen.orientation.angle:window.orientation)||0)}
+// 运动模式：倾斜不影响速度，只看步频和面朝方向
+const legs={on:false,cad:makeCadence(),face:makeFacing()};
 function onMove(e){const a=e.accelerationIncludingGravity;if(!a||a.x===null)return;gyro.seen=legs.on=true;legs.cad.add(performance.now(),a.x,a.y,a.z)}
 // 玩的时候屏幕保持常亮；切到后台再回来要重新申请
 let lock=null;
 async function awake(on=true){try{if(on){if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}else{const l=lock;lock=null;await l?.release()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!paused)awake()});
 function noGyro(){gyro.on=false;gyro.off=true;if(!paused)toast('用手指拖动来滚')}
-function listen(){gyro.on=true;addEventListener('devicemotion',onMove);setTimeout(()=>{if(!gyro.seen){if(!paused)toast('用手指拖动来滚')}},2000)}
+function listen(){gyro.on=true;addEventListener('devicemotion',onMove);addEventListener('deviceorientation',onTurn);setTimeout(()=>{if(!gyro.seen){if(!paused)toast('用手指拖动来滚')}},2000)}
 function startGyro(){return gyro.p||(gyro.p=askGyro().finally(()=>gyro.p=null))}
 async function askGyro(){ // 必须由点击触发，这是浏览器的规定
   if(!touch||gyro.on||gyro.off)return;for(let i=0;i<15&&!permsReady;i++)await new Promise(r=>setTimeout(r,100));if(!permsReady)return;
   try{
     if(mstate==='unavailable')noGyro();
     else if(perms&&mstate!=='granted'){await perms.request(['motion']);mstate=await perms.state('motion');if(mstate==='unavailable'||mstate==='denied')noGyro()} // 允许后页面会自动刷新
-    else{const M=window.DeviceMotionEvent;if(!M)return noGyro();const o=M.requestPermission?await M.requestPermission():'granted';if(o==='granted')listen();else noGyro()}
+    else{const M=window.DeviceMotionEvent;if(!M)return noGyro();const O=window.DeviceOrientationEvent,m=M.requestPermission?M.requestPermission():'granted',o=O&&O.requestPermission?O.requestPermission():'granted';if(await m==='granted'&&await o==='granted')listen();else noGyro()}
   }catch(e){noGyro()}}
 for(const k of['touchend','click'])addEventListener(k,()=>{if(!paused)startGyro()},true);
 // 不需要点击授权的手机（多数安卓）打开就直接开启
@@ -651,7 +650,7 @@ function frame(t){if(stop)return;const raw=t-last,dt=clamp(raw/1000||.016,.001,.
 const T=/^#ring(\d{1,2})$/.exec(location.hash);let fpsBox=null,fpsN=0,fpsT=0;
 if(T){fpsBox=document.body.appendChild(document.createElement('div'));fpsBox.className='card';fpsBox.style.cssText='position:fixed;left:12px;bottom:140px;padding:6px 12px;font-size:15px;pointer-events:none'}
 reset(T?clamp(+T[1],1,40):1);showBest();if(document.fonts)document.fonts.ready.then(()=>dirty=2);requestAnimationFrame(frame);
-window.game={me,open,endGame,again,legs,get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
+window.game={me,open,endGame,again,legs,get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
 }
 </script>
 </body>
