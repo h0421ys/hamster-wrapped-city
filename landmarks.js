@@ -1,7 +1,7 @@
 /* 世界知名建筑：和普通楼房一样，全部用带顶点色的方块和多面体搭成。
    w,h,d 主体尺寸；from 第几圈才能卷；len 占轮圈的弧长；正面朝 +z，右侧面朝 +x（镜头只看得到这两面） */
 const LANDMARKS=(()=>{
-  const T3=window.THREE,mix=(a,b,t)=>a+(b-a)*t,segs=(m,h)=>m.lite?1:Math.max(1,Math.ceil(h/.5)); // 要弯的那份才切细
+  const T3=window.THREE,mix=(a,b,t)=>a+(b-a)*t,segs=(m,h)=>m.lite?1:Math.max(1,Math.ceil(h/.5/(m.cut||1))); // 要弯的那份才切细
   // 从 a 点到 b 点的斜柱子，两头可以不一样粗
   const strut=(m,a,b,w0,w1,c)=>m.add(new T3.BoxGeometry(1,1,1,1,segs(m,Math.abs(b[1]-a[1])),1),c,v=>{const t=v.y+.5,w=mix(w0,w1,t);v.set(mix(a[0],b[0],t)+v.x*w,mix(a[1],b[1],t),mix(a[2],b[2],t)+v.z*w)});
   // 上下大小不同的方台
