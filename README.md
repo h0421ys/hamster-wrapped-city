@@ -25,6 +25,10 @@ If a bigger hamster squashes you, tap quickly or shake the phone to break free.
 
 Chinese (鼠你最卷) and Japanese (ハム巻き). Switch with the settings button at the top left of the start screen. The first visit follows the browser language; `?lang=ja` or `?lang=zh` picks one. All text is in `lang.js`.
 
+## Skins
+
+Pick one of eight hamsters and one of eight wheels in the settings. The choice is saved in the browser. All of them are in `skins.js`, their names are in `lang.js`.
+
 ## Run locally
 
 Browsers block the audio files when `index.html` is opened directly, so start a local server in this folder:
