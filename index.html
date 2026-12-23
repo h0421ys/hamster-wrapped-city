@@ -118,13 +118,14 @@ let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 /* ---------- 建模工具：所有模型都是带顶点色的方块/多面体 ---------- */
 class Model{
-  constructor(sit,lite,cut=1){this.p=[];this.c=[];this.e=[];this.glow=null;this.parts=0;this.signs=[];this.sit=sit;this.lite=lite;this.cut=cut} // cut：每一段切多长，越大越省
+  constructor(sit,lite,cut=1){this.p=[];this.c=[];this.e=[];this.glow=null;this.parts=0;this.signs=[];this.bits=[];this.sit=sit;this.lite=lite;this.cut=cut} // cut：每一段切多长，越大越省
   // 夜里会亮的面：lit(亮度, 霓虹色号) 之后加的零件都发光，lit() 恢复自动（按 NIGHT.GLOW 里的颜色判断）
   lit(g,hue=-1){this.glow=g===undefined?null:[g,hue];return this}
   // 跟着季节变的面：tag('leaf', 编号) 之后加的零件带标记，tag() 结束，见 season.js
   tag(k,id=0){this.mark=k?[SEASON.TAG[k],id]:null;return this}
   add(g,color,fn){
     const id=(++this.parts*.618034)%1,[e,hue]=this.glow||[this.sit?0:NIGHT.GLOW[color]||0,-1];if(e||this.mark)this.e.push([this.p.length/3,(g.index?g.index:g.attributes.position).count,...(this.mark?[0,...this.mark]:[e,hue+2,id])]);
+    this.bits.push([this.p.length/3,(g.index||g.attributes.position).count,!/Plane|Lathe/.test(g.type),!!this.word]); // 每个零件：起点、点数、是不是封闭的、是不是招牌字
     g=g.index?g.toNonIndexed():g; const a=g.attributes.position,k=col(color),v=new T3.Vector3();
     for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);fn&&fn(v);this.p.push(v.x,v.y,v.z);this.c.push(k.r,k.g,k.b)}
     return this}
@@ -143,15 +144,35 @@ class Model{
   text(s,x,y,z,px,color){
     const F={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',R:'65655',S:'34216',T:'72222',U:'55557',2:'61247',4:'55711'};
     const was=this.glow;if(!was)this.lit(1);this.signs.push([x,y+2.5*px,z,s.length*4*px,color]);x-=(s.length*4-1)*px/2;
-    for(const ch of s){[...F[ch]].forEach((n,r)=>{for(let b=0;b<3;b++)if(n&(4>>b))this.box(x+(b+.5)*px,y+(4-r)*px,z,px,px,.12,color)});x+=4*px}
-    this.glow=was;return this}
+    this.word=1;for(const ch of s){[...F[ch]].forEach((n,r)=>{for(let b=0;b<3;b++)if(n&(4>>b)){let w=1;while(b+w<3&&n&(4>>b+w))w++;this.box(x+(b+w/2)*px,y+(4-r)*px,z,px*w,px,.12,color);this.parts+=w-1;b+=w}});x+=4*px} // 横着相邻的格子并成一条
+    this.word=0;this.glow=was;return this}
   awning(x,y,z,w,d,a,b){const n=Math.round(w/.36),s=w/n;this.lit(.3);
     for(let i=0;i<n;i++)this.box(x-w/2+(i+.5)*s,y,z+d/2,s,.14,d,i%2?a:b,v=>{v.y-=(v.z-z)*.55});return this.lit()}
   ac(x,y,z){return this.box(x,y,z,.5,.4,.4,'#f4f6f8').box(x,y+.09,z+.21,.24,.22,.04,'#3c4152')}
   roof(w,h,d,c,top){const t=.22,hue=this.hue??0;return this.box(0,h,0,w,.06,d,top).lit(.85,hue)
     .box(0,h,d/2-t/2,w,.35,t,c).box(0,h,-d/2+t/2,w,.35,t,c).box(w/2-t/2,h,0,t,.35,d-2*t,c).box(-w/2+t/2,h,0,t,.35,d-2*t,c).lit()}
-  geo(){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T3.Float32BufferAttribute(this.c,3));g.setAttribute('normal',new T3.Float32BufferAttribute(this.p.map((_,i)=>i%3===1?1:0),3)); /* 占位法线：着色用 flatShading，阴影计算需要非零法线；会亮的面在这里存发光数据，见 night.js */const N=g.attributes.normal;for(const[a,n,e,y,z]of this.e)for(let i=a;i<a+n;i++)N.setXYZ(i,e,y,z);g.computeBoundingSphere();g.computeBoundingBox();return g}
+  geo(){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T3.Float32BufferAttribute(this.c,3));g.setAttribute('normal',new T3.Float32BufferAttribute(this.p.map((_,i)=>i%3===1?1:0),3)); /* 占位法线：着色用 flatShading，阴影计算需要非零法线；会亮的面在这里存发光数据，见 night.js */const N=g.attributes.normal;for(const[a,n,e,y,z]of this.e)for(let i=a;i<a+n;i++)N.setXYZ(i,e,y,z);g.computeBoundingSphere();g.computeBoundingBox();return sift(g,this)}
 }
+/* 省掉看不见的三角形。镜头和太阳的方向基本固定，街上的楼也不转，所以每个封闭零件都有几面永远看不到：
+   背对镜头的不画，背对太阳的不投影，贴在墙上的薄片和招牌字也不投影。
+   三角形按 [只投影][又画又投影][只画] 排好，看的时候和投影的时候各画其中一段（see、cast） */
+const LOOK=[[.262,.643,.720]],RAYS=[[-34,42,17],[-20,48,25],[-26,48,20]].map(v=>{const l=Math.hypot(...v);return v.map(q=>q/l)});
+function sift(g,m){
+  const P=g.attributes.position.array,n=P.length/3,all={start:0,count:Infinity};g.see=g.cast=all;if(m.spin)return g;
+  const tri=[[],[],[]],e1=[0,0,0],e2=[0,0,0],N=[0,0,0];
+  const norm=i=>{for(let k=0;k<3;k++){e1[k]=P[i*3+3+k]-P[i*3+k];e2[k]=P[i*3+6+k]-P[i*3+k]}N[0]=e1[1]*e2[2]-e1[2]*e2[1];N[1]=e1[2]*e2[0]-e1[0]*e2[2];N[2]=e1[0]*e2[1]-e1[1]*e2[0];const l=Math.hypot(...N)||1;for(let k=0;k<3;k++)N[k]/=l;return l};
+  const faces=(L,s)=>L.some(d=>s*(N[0]*d[0]+N[1]*d[1]+N[2]*d[2])>-.06);
+  let done=0;
+  for(const[a,c,shut,word]of[...m.bits,[n,0]]){
+    for(let i=done;i<a;i+=3)tri[1].push(i);done=a+c;if(!c)break; // 不是用 add 加的，原样保留
+    const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];let vol=0;
+    for(let i=a;i<a+c;i++)for(let k=0;k<3;k++){const v=P[i*3+k];if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v}
+    for(let i=a;i<a+c;i+=3){const l=norm(i);vol+=l*((P[i*3]-lo[0])*N[0]+(P[i*3+1]-lo[1])*N[1]+(P[i*3+2]-lo[2])*N[2])}
+    const d=hi.map((v,k)=>v-lo[k]).sort((x,y)=>x-y),flat=!m.small&&!m.sit&&(word||d[0]<=.13&&d[1]>=.3),sg=vol<0?-1:1,solid=shut&&m.still;
+    for(let i=a;i<a+c;i+=3){norm(i);if(word&&N[2]*sg<-.9)continue;const see=!solid||faces(LOOK,sg),cast=!flat&&(!solid||faces(RAYS,sg));if(see||cast)tri[see&&cast?1:cast?0:2].push(i)}}
+  const order=[...tri[0],...tri[1],...tri[2]];
+  for(const k of['position','color','normal']){const A=g.attributes[k].array,B=new Float32Array(order.length*9);order.forEach((t,i)=>{for(let q=0;q<9;q++)B[i*9+q]=A[t*3+q]});g.setAttribute(k,new T3.BufferAttribute(B,3))}
+  g.cast={start:0,count:(tri[0].length+tri[1].length)*3};g.see={start:tri[0].length*3,count:Infinity};g.drawRange=g.see;return g}
 const glass='#39425e';
 /* w,h,d 主体尺寸；need 第几圈才能卷；len 占轮圈的弧长；sit=躺着贴（车、椅子） */
 // 葵花籽：上尖下圆、中间鼓，黑壳上几道白纹从尖头散开。fine 是给巨型瓜子用的，弯起来更圆滑
@@ -201,9 +222,10 @@ function flood(m){const lit=m.e.slice().sort((a,b)=>a[0]-b[0]);let at=0;for(cons
 const HUE={barber:1,burger:5,cafe:0,bank:2,police:1,hotel:2,market:4,court:1,tower:3,donut:0,icecream:4,ramen:5,florist:4,pet:2,gas:5,fire:5,hospital:1,school:2,cinema:3,pool:1,apartment:0,site:2,ferris:0};
 for(const k in KIND)KIND[k].hue=HUE[k]??2;
 for(const k in KIND){const K=KIND[k];const vs=k==='car'?['#ff6a4d','#38a9e8','#9b6bf0','#ffc933']:k==='tower'?['#8b96c9','#e58f7b','#6fb7a8']:k==='tree'?[0,1,2]:[undefined]; // 树有三种，叶子颜色跟着季节变
-  const build=(lite,cut,c)=>{const m=new Model(K.sit,lite,cut);m.hue=K.hue;K.make(m,c);if(K.from&&k!=='bigseed')flood(m);K.signs=m.signs;enlarge(m,K.grow);return Object.assign(m.geo(),{spin:m.spin})};
-  K.lite=vs.map(c=>build(1,1,c));K.geos=vs.map(c=>build(0,1,c));K.cols=vs.map(c=>typeof c==='string'?c:K.c);
-  const made={};K.bent=(cut,v)=>cut===1?K.geos[v]:made[cut+'-'+v]||=build(0,cut,vs[v]); // 弯到轮圈上用的：圈数越高每栋占的弧越短，用切得更粗的也一样圆；第一次用到才做
+  const build=(lite,cut,c,whole)=>{const m=new Model(K.sit,lite,cut);m.hue=K.hue;m.small=K.need===1;m.still=lite&&!K.float&&k!=='car'&&k!=='bench';if(whole)m.still=false;K.make(m,c);if(K.from&&k!=='bigseed')flood(m);K.signs=m.signs;enlarge(m,K.grow);return Object.assign(m.geo(),{spin:m.spin})};
+  K.lite=vs.map(c=>build(1,1,c));K.whole=K.need>1?vs.map(c=>build(1,1,c,1)):null; // whole：变半透明时能看到背面，用完整的
+  K.geos=vs.map(c=>build(0,1,c));K.cols=vs.map(c=>typeof c==='string'?c:K.c);
+  K.vs=vs;const made={};K.bent=(cut,v)=>cut===1?K.geos[v]:made[cut+'-'+v]||=build(0,cut,vs[v]); // 弯到轮圈上用的：圈数越高每栋占的弧越短，用切得更粗的也一样圆；第一次用到才做
   // tall、wide：模型的高和水平半径（含风叶），判断在不在画面里用
   const B=K.lite.map(g=>g.boundingBox),far=b=>Math.max(-b.min.x,b.max.x,-b.min.z,b.max.z);K.tall=Math.max(...B.map(b=>b.max.y))+(K.float?K.float[0]+K.float[1]:0);K.wide=Math.max(...B.map(far))*1.42;
   if(K.sails){const b=enlarge(K.sails(new Model(0,1)),K.grow).geo().boundingBox,q=Math.max(b.max.y,-b.min.y,b.max.x,-b.min.x)*1.42;K.tall=Math.max(K.tall,K.hub[1]+q);K.wide=Math.max(K.wide,Math.abs(K.hub[0])+Math.abs(K.hub[2])+q)}}
@@ -212,7 +234,12 @@ for(const k in KIND){const K=KIND[k];const vs=k==='car'?['#ff6a4d','#38a9e8','#9
 const PITCH0=40,YAW=20*Math.PI/180;let pitch=PITCH0,dur=.9,clock=0;
 let R3;
 try{R3=new T3.WebGLRenderer({canvas:$('c'),antialias:true})}catch(e){$('tip').textContent='这个浏览器没有开启 WebGL，画面显示不出来。换 Chrome 或 Edge 试试。';throw e}
+/* 影子边缘要取 17 次样才柔和，但大部分地方不在边缘：先看四角和中心，全亮或全暗就不用再取 */
+{const S=T3.ShaderChunk,k='shadowmap_pars_fragment',a=S[k].indexOf('shadow = (',S[k].indexOf('SHADOWMAP_TYPE_PCF )')),b=S[k].indexOf('( 1.0 / 17.0 );',a),T=(x,y)=>`texture2DCompare( shadowMap, shadowCoord.xy + vec2( ${x}, ${y} ), shadowCoord.z )`;
+ if(a>0&&b>a){const e=b+15;S[k]=S[k].slice(0,a)+`shadow = ( ${T('dx0','dy0')} + ${T('dx1','dy0')} + ${T('dx0','dy1')} + ${T('dx1','dy1')} + ${T('0.0','0.0')} ) * 0.2;\nif ( shadow > 0.01 && shadow < 0.99 ) {\n`+S[k].slice(a,e)+'\n}'+S[k].slice(e)}}
 R3.outputEncoding=T3.sRGBEncoding;R3.shadowMap.enabled=true;R3.shadowMap.type=T3.PCFShadowMap;
+// 画影子时换成各模型的 cast 那一段，画完换回来
+{const cast=R3.shadowMap.render;R3.shadowMap.render=function(...a){const G=[];scene.traverseVisible(o=>{const g=o.geometry;if(g&&g.cast&&o.castShadow)G.push(g)});for(const g of G)g.drawRange=g.cast;cast.apply(this,a);for(const g of G)g.drawRange=g.see}}
 let ratio=Math.min(2,devicePixelRatio);R3.setPixelRatio(ratio);
 const scene=new T3.Scene();scene.background=new T3.Color('#a9a399');
 const cam=new T3.OrthographicCamera(-1,1,1,-1,1,900);
@@ -228,7 +255,7 @@ class Pool{
   add(M){if(this.n<this.cap)this.o.setMatrixAt(this.n++,M)}
   flush(){const a=this.o.instanceMatrix;this.o.count=this.n;this.o.visible=this.n>0;a.updateRange.count=this.n*16;a.needsUpdate=true;this.n=0}
 }
-for(const k in KIND){const K=KIND[k];K.pool=K.lite.map(g=>[new Pool(g,mat,K.need===1?1500:K.from?60:400),new Pool(g,ghost,K.from?8:40)]);
+for(const k in KIND){const K=KIND[k];K.pool=K.lite.map((g,v)=>[new Pool(g,mat,K.need===1?1500:K.from?60:400),new Pool(K.need===1?g:K.whole[v],ghost,K.from?8:40)]);
   if(K.sails){const g=enlarge(K.sails(new Model(0,1)),K.grow).geo();K.sailPool=[new Pool(g,mat,K.from?60:400),new Pool(g,ghost,K.from?8:40)]}}
 
 /* ---------- 无限地图：滚到哪里生成到哪里，离远的删掉 ---------- */
@@ -414,21 +441,21 @@ class Wheel{
       to[i*3]=Math.cos(a)*q;to[i*3+1]=Math.sin(a)*q;to[i*3+2]=ax;return f};
     for(let i=0;i<n;i++){blade(i,sailTurn(K));const q=p.clone();ord[i]=clamp(bend(i),0,1);p.copy(q);
       if(world){p.applyMatrix4(world);from[i*3]=p.x;from[i*3+1]=p.y;from[i*3+2]=p.z}}
-    const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(spread(world?from:to,twin,new Float32Array(src.count*3)),3));for(const k of['color','normal'])g.setAttribute(k,geo.attributes[k]);
+    const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(spread(world?from:to,twin,new Float32Array(src.count*3)),3));for(const k of['color','normal'])g.setAttribute(k,geo.attributes[k]);g.cast=geo.cast;g.see=geo.see;
     const o=mesh(g),arc={...sl,c:K.cols[v],on:!world};o.frustumCulled=false;o.userData.W=W;o.userData.arc=arc;this.spin.add(o);this.pieces.push(o);this.arcs.push(arc);
     if(sp)o.userData.sail=()=>{const a=g.attributes.position;for(let i=0;i<n;i++)if(uniq[i]>=sp[0]&&uniq[i]<sp[1]){blade(i,sailTurn(K));bend(i)}spread(to,twin,a.array,sp[0],sp[1]);a.needsUpdate=true}; // 卷上轮圈后，这一圈拼满之前风叶继续转
     if(world)this.anim.push({o,from,to,ord,twin,t:0,arc,need:K.need});
     if(this.fill>.985)this.done=true}
   // 拼满一圈：合并成一个模型；第 4 圈以后往里压实，每 EVERY 圈整体变大
   up(quiet){
-    let len=0;for(const o of this.pieces)len+=o.geometry.attributes.position.array.length;
-    const g=new T3.BufferGeometry();for(const k of['position','color','normal']){const a=new Float32Array(len);let i=0;for(const o of this.pieces){const b=o.geometry.attributes[k].array;a.set(b,i);i+=b.length}g.setAttribute(k,new T3.BufferAttribute(a,3))}
+    let len=0,cut=0;const G=this.pieces.map(o=>o.geometry);for(const g of G){const n=g.attributes.position.array.length;len+=n;cut+=Math.min(n,g.cast.count*3)} // 要投影的放前面
+    const g=new T3.BufferGeometry();for(const k of['position','color','normal']){const a=new Float32Array(len);let i=0,j=cut;for(const p of G){const b=p.attributes[k].array,c=Math.min(b.length,p.cast.count*3);a.set(b.subarray(0,c),i);i+=c;a.set(b.subarray(c),j);j+=b.length-c}g.setAttribute(k,new T3.BufferAttribute(a,3))}g.see={start:0,count:Infinity};g.cast={start:0,count:cut/3};
     const L=mesh(g);L.frustumCulled=false;L.userData.W=WID[this.lv-1];this.pieces.forEach(o=>this.drop(o));this.pieces=[];this.spin.add(L);this.layers.push(L);
     this.rings.push(this.arcs);this.arcs=[];this.done=false;const was=tierOf(this.n);this.n++;if(!quiet){this.peak=this.n;if(this===me)this.st.top=Math.max(this.st.top,this.n);if(this===me&&this.n>best){best=this.n;store.set(bestKey(),best);this.fresh=true}}this.pop=1;
     if(this.lv<4)this.lv++;
     else{this.rings.shift();this.drop(this.layers.shift());
       this.layers.forEach((o,k)=>{const a=o.geometry.attributes.position.array,from=a.slice(),to=a.slice(),r0=RAD[k+1],r1=RAD[k+2],q0=RAD[k],q1=RAD[k+1];
-        for(let i=0;i<a.length;i+=3){const r=Math.hypot(a[i],a[i+1]),q=(q0+(r-r0)/(r1-r0)*(q1-q0))/r;to[i]*=q;to[i+1]*=q}this.squash.push({o,from,to,t:0})})}
+        for(let i=0;i<a.length;i+=3){const r=Math.sqrt(a[i]*a[i]+a[i+1]*a[i+1]),q=(q0+(r-r0)/(r1-r0)*(q1-q0))/r;to[i]*=q;to[i+1]*=q}this.squash.push({o,from,to,t:0})})}
     if(!quiet&&this===me){const big=this.n<=4||tierOf(this.n)>was;toast(this.n===FEAST?'巨型瓜子出现了！':big?'滚轮变大！':'压实！');if(this.n===FEAST)feast();snd(big?'grow':'press');hud()}}
   // 被撞掉几块楼
   lose(k){
@@ -863,8 +890,8 @@ let last=0,stop=false,slowT=0,frames=0;
 function size(){R3.setSize(innerWidth,innerHeight,false);dirty=2}addEventListener('resize',size);size();
 function draw(){drawCity();tags();R3.render(scene,cam)}
 function frame(t){if(stop)return;const raw=t-last,dt=clamp(raw/1000||.016,.001,.04);last=t;clock+=dt;
-  // 跑得慢的设备自动降低清晰度
-  if(raw<200&&!paused){slowT+=raw;if(++frames===90){if(slowT/90>24&&ratio>1){ratio=Math.max(1,ratio-.35);R3.setPixelRatio(ratio);size()}frames=slowT=0}}
+  // 跑得慢的设备自动降低清晰度：偶尔掉帧最多降到 1.5，一直很慢才降到 1
+  if(raw<200&&!paused){slowT+=raw;if(++frames===90){const low=slowT/90>24?1:slowT/90>18.5?1.5:9;if(ratio>low){ratio=Math.max(low,ratio-.25);R3.setPixelRatio(ratio);size()}frames=slowT=0}}
   if(fpsBox){fpsN++;fpsT+=raw;if(fpsT>=1000){fpsBox.textContent=`${Math.round(fpsN*1000/fpsT)} 帧，清晰度 ${ratio.toFixed(2)}`;fpsN=fpsT=0}}
   if(!paused){step(dt);draw()}else if(dirty>0){dirty--;view(0);draw()}
   requestAnimationFrame(frame)}
@@ -879,6 +906,9 @@ reset(T?clamp(+T[1],1,40):1);showBest();howTo();if(/[?&]mode=run\b/.test(locatio
   await r.text();await Promise.all(['cadence.js','facing.js','night.js?v=2','season.js?v=3','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
   if(paused&&!opening&&!over&&$('book').hidden){sessionStorage.setItem('updated',now);location.reload()}
 }catch(e){}})();
+// 弯曲用的模型趁空闲一个一个提前做好，不等卷到的那一刻才做，免得顿一下；灯光着色器也先编译好
+R3.compile(scene,cam);
+{const todo=[];for(const cut of[1,2,3])for(const k in KIND)KIND[k].vs.forEach((_,v)=>todo.push(()=>twins(KIND[k].bent(cut,v))));let i=0;(function next(){if(i<todo.length){todo[i++]();setTimeout(next,40)}})()}
 window.game={me,get hour(){return hour},set hour(v){hour=v},get year(){return year},set year(v){year=v;first=-1},view,open,endGame,again,onShake,legs,setMode,get timed(){return timed},get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
 }
 </script>
