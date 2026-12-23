@@ -149,7 +149,12 @@ const glass='#39425e';
 /* w,h,d 主体尺寸；need 第几圈才能卷；len 占轮圈的弧长；sit=躺着贴（车、椅子） */
 const KIND={
  cone:{n:'路锥',w:.8,h:1,d:.8,need:1,len:1.1,c:'#ff7b3d',make:m=>m.box(0,0,0,.8,.12,.8,'#ff7b3d').cyl(0,.12,0,.3,.2,.35,'#ff7b3d').cyl(0,.47,0,.2,.13,.2,'#fff').cyl(0,.67,0,.13,.05,.3,'#ff7b3d')},
- seed:{n:'瓜子',w:.8,h:1.2,d:.6,need:1,len:1.2,c:'#4b4657',make:m=>m.blob(0,.62,0,.4,.62,.24,'#4b4657').box(-.12,.25,.2,.07,.7,.08,'#f6f0df').box(.12,.25,.2,.07,.7,.08,'#f6f0df')},
+ seed:{n:'瓜子',w:1,h:1.6,d:.56,need:1,len:1.4,c:'#4b4657',float:1,make:m=>{ // 葵花籽：上尖下圆、中间鼓，黑壳上几道白纹从尖头散开
+   const R=[[0,.1],[.08,.26],[.28,.42],[.55,.49],[.85,.42],[1.3,.17],[1.6,.03]],D='#35323f',W='#efe6d2',G='#5a5563',A=[[.13,D],[.24,W],[.62,D],[.84,W],[Math.PI/2,D]];
+   const seg=[];for(const s of[0,1,2,3]){let a=0;for(const[b,c]of A){const q=s*Math.PI/2,[u,v]=s%2?[q+Math.PI/2-b,q+Math.PI/2-a]:[q+a,q+b];seg.push([u,v,c]);a=b}}
+   const at=([y,r],a)=>[Math.sin(a)*r,y,Math.cos(a)*r*.52+(Math.abs(Math.cos(a))>.97?Math.sign(Math.cos(a))*r*.05:0)];
+   R.slice(1).forEach((hi,i)=>{const lo=R[i];for(const[u,v,c]of seg){const k=col(i===5?'#d8c9a8':i===0&&c===W?G:c);for(const q of[at(lo,u),at(lo,v),at(hi,v),at(lo,u),at(hi,v),at(hi,u)]){m.p.push(...q);m.c.push(k.r,k.g,k.b)}}});
+   m.box(0,-.02,0,.16,.06,.1,'#d8c9a8')}},
  bench:{n:'长椅',w:1.7,h:.9,d:.8,need:1,len:1.5,sit:1,c:'#f3b63a',make:m=>m.box(0,.36,.05,1.7,.12,.6,'#f3b63a').box(0,.5,-.28,1.7,.4,.1,'#f3b63a').box(-.6,0,.05,.12,.36,.5,'#4a4f60').box(.6,0,.05,.12,.36,.5,'#4a4f60')},
  tree:{n:'树',w:1.3,h:2.1,d:1.3,need:1,len:1.6,c:'#8fc42e',make:m=>m.box(0,0,0,.32,.6,.32,'#7a4b3a').box(0,.55,0,1.2,.8,1.2,'#8fc42e').box(0,1.35,0,.85,.6,.85,'#a4d63c')},
  car:{n:'汽车',w:2.6,h:1.4,d:1.3,need:1,len:2,sit:1,c:'#ff6a4d',make:(m,c='#ff6a4d')=>{m.box(0,.25,0,2.6,.5,1.3,c).box(-.15,.75,0,1.4,.5,1.1,'#fbfdff').box(-.15,.82,0,1.15,.32,1.14,glass).box(-.15,.82,0,1.44,.32,.85,glass).box(1.28,.42,.4,.08,.16,.22,'#ffe9a0').box(1.28,.42,-.4,.08,.16,.22,'#ffe9a0');
@@ -259,7 +264,8 @@ function stream(all){
   if(gone||all)items=items.filter(i=>!(i.vx?Math.abs(i.x-E.x)>fx+14||Math.abs(i.z-E.z)>fz+14:gone&&gone.has(i.cell)))
 }
 const M4=new T3.Matrix4(),P3=new T3.Vector3(),Q4=new T3.Quaternion(),E3=new T3.Euler(),S3=new T3.Vector3();
-const pose=(it,plain)=>M4.compose(P3.set(it.x+(plain?0:Math.sin(it.shake*30)*it.shake*.25),.06,it.z),Q4.setFromEuler(E3.set(0,it.ry,plain?0:it.rz)),plain?S3.set(1,1,1):S3.set(2-it.s,it.s,2-it.s));
+// 带 float 的小东西悬在地面上，一边慢慢上下浮、一边原地自转
+const pose=(it,plain)=>M4.compose(P3.set(it.x+(plain?0:Math.sin(it.shake*30)*it.shake*.25),it.K.float?.42+Math.sin(clock*2.2+it.x)*.12:.06,it.z),Q4.setFromEuler(E3.set(0,it.K.float?clock*1.9+it.x:it.ry,plain?0:it.rz)),plain?S3.set(1,1,1):S3.set(2-it.s,it.s,2-it.s));
 const R4=new T3.Matrix4(),sailTurn=K=>clock*(K.rate||-1.3); // 风车、摩天轮转到的角度
 /* 只画看得见的：物体和它的影子都在画面外，就不交给显卡。y0、y1 是物体最低和最高处，rad 是水平半径 */
 const EYE={};
