@@ -17,7 +17,7 @@ Each run starts in a random season, and every five minutes the next one arrives:
 | Phone | Tilt to roll, or drag a finger. Keep tilting to build up speed |
 | Computer | Arrow keys or WASD, or drag with the mouse. `M` mutes |
 
-The start screen switches between two modes. In exercise mode there are no rivals: hold the phone and walk or run. The faster you step, the faster the wheel rolls, it follows the way you face, and it stops when you stop.
+The start screen switches between two modes. In exercise mode there are no rivals: hold the phone and walk or run. The faster you step, the faster the wheel rolls, it follows the way you face, and it stops when you stop. Turn on 自动寻路 (autopilot) on the start screen and the hamster finds its own way to the next building; you only run. It keeps its own best score (`pilot.js`).
 
 Rivals show how they compare with you: a red ring and ▲ mean bigger, yellow is even, green and ▼ mean smaller.
 

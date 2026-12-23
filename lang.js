@@ -7,8 +7,8 @@ const LANG=(()=>{
   const TEXT={
     zh:{
       title:'鼠你最卷',canvas:'仓鼠滚轮游戏画面',speed:'速度',results:'结算',
-      go:touch=>'点击开卷',allow:'请允许动作感应',normal:'普通模式',run:'运动模式',timed:'限时 3 分钟',
-      howRun:'拿着手机跑步，仓鼠跟你一起跑',howTilt:'倾斜手机，让仓鼠滚起来',howKeys:'按方向键，让仓鼠滚起来',
+      go:touch=>'点击开卷',allow:'请允许动作感应',normal:'普通模式',run:'运动模式',timed:'限时 3 分钟',pilot:'自动寻路',
+      howRun:'拿着手机跑步，仓鼠跟你一起跑',howPilot:'只管跑，仓鼠自己找楼卷',howTilt:'倾斜手机，让仓鼠滚起来',howKeys:'按方向键，让仓鼠滚起来',
       settings:'设置',language:'语言',hamster:'仓鼠',wheel:'滚轮',
       skins:{ham:{classic:'金丝熊',snow:'雪球',panda:'熊猫',calico:'三花',tiger:'小老虎',bee:'小蜜蜂',dino:'小恐龙',santa:'圣诞'},
         wheel:{classic:'经典',rainbow:'彩虹',wood:'原木',melon:'西瓜',donut:'甜甜圈',candy:'糖果',neon:'霓虹',gold:'黄金'}},
@@ -26,8 +26,8 @@ const LANG=(()=>{
       names:{sesame:'芝麻',toffee:'奶糖',pudding:'布丁'}},
     ja:{
       title:'ハム巻き',canvas:'ハムスターの車輪ゲームの画面',speed:'スピード',results:'結果',
-      go:touch=>touch?'タップで巻く！':'クリックで巻く！',allow:'センサーを許可',normal:'ノーマル',run:'ランニング',timed:'3分チャレンジ',
-      howRun:'スマホを持って走れば、ハムも走る！',howTilt:'スマホを傾けて転がそう！',howKeys:'矢印キーで転がそう！',
+      go:touch=>touch?'タップで巻く！':'クリックで巻く！',allow:'センサーを許可',normal:'ノーマル',run:'ランニング',timed:'3分チャレンジ',pilot:'おまかせ走行',
+      howRun:'スマホを持って走れば、ハムも走る！',howPilot:'走るだけでOK！道はハムにおまかせ',howTilt:'スマホを傾けて転がそう！',howKeys:'矢印キーで転がそう！',
       settings:'設定',language:'言語',hamster:'ハムスター',wheel:'車輪',
       skins:{ham:{classic:'ゴールデン',snow:'ゆきだま',panda:'パンダ',calico:'みけ',tiger:'トラ',bee:'ミツバチ',dino:'恐竜',santa:'サンタ'},
         wheel:{classic:'定番',rainbow:'にじ',wood:'木製',melon:'スイカ',donut:'ドーナツ',candy:'キャンディ',neon:'ネオン',gold:'ゴールド'}},
