@@ -21,7 +21,97 @@ const LANDMARKS=(()=>{
     const p=q=>{const a=Math.PI*q/N,k=y+h*Math.sin(a),r=mix(r0,r1,k/(y+h));return[-Math.cos(a)*r*.86,k,s*r]},f=([u,k,o])=>side?[o,k,u]:[u,k,o],A=p(i),B=p(i+1);
     m.add(new T3.BoxGeometry(1,1,1),c,v=>{const q=v.x+.5,g=f([mix(A[0],B[0],q),mix(A[1],B[1],q)+v.y*t,mix(A[2],B[2],q)]);side?v.set(g[0]+v.z*t,g[1],g[2]):v.set(g[0],g[1],g[2]+v.z*t)})}};
 
+  // 绕着中心摆一块方块：a 是朝向，(x,z) 是方块中心
+  const turn=(m,x,y,z,a,w,h,d,c)=>m.add(new T3.BoxGeometry(w,h,d,1,segs(m,h/2),1),c,v=>{const u=v.x,q=v.z;v.set(x+u*Math.cos(a)+q*Math.sin(a),v.y+y+h/2,z-u*Math.sin(a)+q*Math.cos(a))});
+  // 条纹洋葱顶：一瓣一个颜色，tw 是往上拧的角度
+  const swirl=(m,x,y,z,r,cs,tw=0,n=12)=>{const prof=[[.7,0],[1.02,.3],[1.08,.68],[.86,1.12],[.45,1.52],[.1,1.9],[0,2]].map(p=>new T3.Vector2(p[0]*r,p[1]*r));
+    for(let i=0;i<n;i++)m.add(new T3.LatheGeometry(prof,1,i/n*Math.PI*2,Math.PI*2/n),cs[i%cs.length],v=>{const a=v.y/r*tw,u=v.x,q=v.z;v.set(x+u*Math.cos(a)-q*Math.sin(a),v.y+y,z+u*Math.sin(a)+q*Math.cos(a))});
+    m.box(x,y+r*1.9,z,.12,.55,.12,'#ffcf3a').box(x,y+r*1.9+.28,z,.36,.1,.1,'#ffcf3a')};
+
+  // 风车的四片风叶，圆心在原点；游戏里单独转
+  const sails=m=>{for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,C=Math.cos(a),S=Math.sin(a),b=(x,y,w,h,d,c,z=0)=>m.add(new T3.BoxGeometry(w,h,d,1,segs(m,h),1),c,v=>{const u=v.x+x,q=v.y+y;v.set(u*C-q*S,u*S+q*C,v.z+z)});
+    b(0,2.1,.2,4.2,.16,'#6b4632');b(.5,2.65,.86,2.9,.07,'#fff6e2');for(const y of[1.25,2.2,3.15,4.05])b(.45,y,1,.1,.14,'#a8744f');b(.93,2.65,.1,2.9,.14,'#a8744f')}
+    disc(m,0,0,.08,.36,.3,'#ef3f3f');return m};
+
   return{
+  moai:{n:'复活节岛石像',w:10,h:8.4,d:4,from:4,len:9,c:'#8f96a8',make:m=>{
+    const A='#a3a9ba',B='#7d8498',C='#c3c9d8',D='#33384a';
+    m.box(0,0,0,10,.45,4,'#8fc42e').box(0,.45,-.1,9.3,.5,2.8,'#b5a48c');for(const x of[-3.2,0,3.2])m.box(x,.5,1.32,1.5,.4,.1,'#9c8a72');
+    [[-3.2,1.3,0],[.05,1.5,1],[3.25,1.22,0]].forEach(([x,k,hat])=>{const b=(dx,y,z,w,h,d,c)=>m.box(x+dx*k,.95+y*k,z*k-.1,w*k,h*k,d*k,c),t=(y,z,w0,d0,w1,d1,h,c)=>taper(m,x,.95+y*k,z*k-.1,w0*k,d0*k,w1*k,d1*k,h*k,c);
+      t(0,0,1.75,1.5,1.5,1.15,1.35,B);t(1.3,.15,1.25,1.25,1.5,1.4,.55,A);t(1.8,.12,1.5,1.35,1.3,1.1,2.35,A); // 身体、下巴、脸
+      b(0,3.2,.78,1.5,.36,.42,C);b(0,2.1,.95,.42,1.2,.5,C);b(0,2,1,.58,.3,.5,C);b(0,1.55,.84,.8,.14,.3,B);b(0,1.72,.84,.72,.13,.34,C); // 眉骨、长鼻子、噘嘴
+      for(const q of[-1,1]){b(q*.42,2.85,.7,.36,.32,.14,D);b(q*.82,1.9,.05,.2,1.5,.42,B)}
+      if(hat){m.cyl(x,.95+4.1*k,0,.7*k,.78*k,.62*k,'#c4573f',9).cyl(x,.95+4.7*k,0,.4*k,.36*k,.25*k,'#a84632',8)}})}},
+  windmill:{n:'荷兰风车',w:8.6,h:12.2,d:5.4,from:5,len:12,c:'#ef7f5a',hub:[0,7.9,2.55],sails,make:m=>{
+    const B='#c46a4a',W='#fff6e8',T='#3f8f7a',D='#6b4632';
+    m.box(0,0,0,8.6,.3,5.4,'#8ed23c');['#ff5a6e','#ffd23f','#ff8ac0','#fff'].forEach((c,i)=>{for(const x of[-3.7,-3,-2.3,2.3,3,3.7])m.box(x,.3,2.3-i*.62,.34,.42,.3,c)}); // 郁金香
+    m.cyl(0,.3,0,2.05,1.85,2.3,B,8).cyl(0,2.6,0,2.55,2.55,.2,W,8);for(let i=0;i<8;i++){const a=(i+.5)/8*Math.PI*2;m.box(Math.cos(a)*2.4,2.8,Math.sin(a)*2.4,.12,.5,.12,W)}m.cyl(0,3.25,0,2.5,2.5,.1,W,8);
+    m.cyl(0,2.8,0,1.75,1.2,4.3,T,8).cyl(0,7.1,0,1.42,1.42,.22,W,8);lathe(m,0,7.3,0,[[1.38,0],[1.3,.7],[.85,1.35],[0,1.7]],'#ef7f5a',8);
+    m.box(0,.3,1.75,.9,1.5,.2,D).box(0,.3,1.82,.62,1.25,.14,W).box(0,7.65,1.6,.42,.5,1.7,D);for(const y of[3.7,5.4])m.box(0,y,1.4-(y-3.7)*.12,.62,.75,.3,W).box(0,y+.1,1.48-(y-3.7)*.12,.42,.55,.24,'#39425e').box(1.4-(y-3.7)*.12,y,0,.3,.75,.62,W).box(1.48-(y-3.7)*.12,y+.1,0,.24,.55,.42,'#39425e');
+    if(!m.lite){const i=m.p.length;sails(m);for(let k=i;k<m.p.length;k+=3){m.p[k+1]+=7.9;m.p[k+2]+=2.55}m.spin=[i/3,m.p.length/3]}}},
+  arc:{n:'凯旋门',w:9.6,h:9.8,d:5.4,from:6,len:10,c:'#efdcb8',make:m=>{
+    const A='#f3e3c3',B='#dcc597',C='#fff4dc',D='#8f7a5e',N=8,r=1.55,y=3.9;
+    m.box(0,0,0,9.6,.25,5.4,'#cfc6b4');
+    for(const s of[-1,1]){m.box(s*3,.25,0,2.9,6.3,4.6,A).box(s*3,.25,0,3.1,.7,4.8,B).box(s*3,3.7,0,3.02,.25,4.72,B);
+      m.box(s*3,1.5,2.36,1.5,1.8,.2,B).box(s*3-.3,1.6,2.46,.4,1.3,.2,C).box(s*3+.3,1.6,2.46,.4,1.55,.2,C).box(s*3,4.4,2.34,1.7,1.1,.12,C).box(s*3,4.55,2.38,1.4,.8,.12,B)} // 浮雕
+    for(let i=0;i<N;i++){const x=-r+(i+.5)*2*r/N,k=y+Math.sqrt(r*r-x*x);m.box(x,k,0,2*r/N,6.55-k,4.6,A).box(x,k-.02,2.32,2*r/N,.28,.14,C)}
+    for(const x of[-1.62,1.62])m.box(x,3.65,0,.3,.28,4.76,C);
+    arch(m,4.46,.95,0,1.7,3.9,C,1,.1);arch(m,4.5,.95,0,1.3,3.5,D,1,.12);
+    m.box(0,6.55,0,9.4,.4,5.1,C).box(0,6.95,0,8.9,.55,4.7,B).box(0,7.5,0,9.4,.3,5.1,C).box(0,7.8,0,8.8,1.5,4.6,A).box(0,9.3,0,9.1,.3,4.9,C).box(0,9.4,0,8,.25,3.8,B);
+    for(let i=0;i<9;i++)m.box(-3.9+i*.975,7.05,2.38,.5,.35,.1,C);for(let i=0;i<7;i++)m.box(-3.6+i*1.2,8.05,2.34,.7,.95,.1,B);for(let i=0;i<4;i++)m.box(4.44,8.05,-1.65+i*1.1,.1,.95,.65,B)}},
+  colosseum:{n:'罗马斗兽场',w:12.6,h:7.8,d:10.4,from:7,len:12,c:'#e9c48e',make:m=>{
+    const A='#efcf9c',B='#d9ad70',C='#fbe6c0',D='#80573d',N=24,X=5.7,Z=4.6;
+    m.cyl(0,0,0,1,1,.25,'#d6c6a6',26);{const p=m.p;for(let i=0;i<p.length;i+=3){p[i]*=6.25;p[i+2]*=5.15}}
+    for(let i=0;i<N;i++){const t=(i+.5)/N*Math.PI*2,x=Math.cos(t),z=Math.sin(t),a=Math.atan2(x/X,z/Z),w=Math.hypot(X*z,Z*x)*Math.PI*2/N+.12;
+      const q=i,h=q<1||q>10?4:q<2||q>9?3:2; // 朝镜头的一边塌了一截，看得到里面
+      for(let f=0;f<h;f++){const y=.25+f*1.75,o=.62;turn(m,x*(X-.45),y,z*(Z-.45),a,w,1.75,.9,A);turn(m,x*X,y+1.5,z*Z,a,w+.06,.25,.24,C);
+        if(f<3){turn(m,x*(X+.02),y+.1,z*(Z+.02),a,w*o,1.15,.06,D);if(f&&z<.3)turn(m,x*(X-.93),y+.3,z*(Z-.93),a,w*.45,1,.06,D)}else turn(m,x*(X+.02),y+.5,z*(Z+.02),a,.4,.5,.06,D)}
+      if(h<4&&i%2)turn(m,x*(X-.45),.25+h*1.75,z*(Z-.45),a,w*.8,.45,.9,B); // 断墙
+      [[4.4,3.3,2.2],[3.6,2.5,1.4],[2.9,1.8,.8]].forEach(([u,v,k],g)=>turn(m,x*u,.25,z*v,a,Math.hypot(u*z,v*x)*Math.PI*2/N+.14,k,.85,g%2?B:C))}
+    m.box(0,.25,0,4,.12,2.1,'#f7dc9c');for(const x of[-1.2,-.4,.4,1.2])m.box(x,.3,0,.2,.35,1.8,B)}},
+  basil:{n:'圣瓦西里大教堂',w:9.6,h:14.4,d:8.6,from:8,len:13,c:'#e8504f',make:m=>{
+    const R='#d4543f',W='#fff6ea',G='#35a86b',D='#5a2f33';
+    m.box(0,0,0,9.6,.4,8.6,'#cfc6d2').box(0,.4,0,8.6,1.7,7.6,W).box(0,2.1,0,8.8,.25,7.8,G);
+    for(const x of[-3.5,-1.75,1.75,3.5])arch(m,x,.55,3.8,1,1.3,R,0,.14);for(const z of[-2.6,-.9,.9,2.6])arch(m,4.3,.55,z,1,1.3,R,1,.14);m.box(0,.4,3.95,1.5,1.9,.5,R);arch(m,0,.4,4.22,.9,1.5,D,0,.1);taper(m,0,2.3,3.95,1.9,.9,.1,.1,.9,G);
+    const tower=(x,z,r,h,cs,tw)=>{const y=2.35;m.cyl(x,y,z,r,r,h,R,8).cyl(x,y+h*.42,z,r+.1,r+.1,.2,W,8).cyl(x,y+h-.2,z,r+.16,r+.16,.24,W,8);for(let i=0;i<8;i++){const a=(i+.5)/8*Math.PI*2;turn(m,x+Math.cos(a)*r*.94,y+h*.52,z+Math.sin(a)*r*.94,Math.PI/2-a,r*.3,h*.3,.08,D)}m.cyl(x,y+h,z,r*.8,r*.7,.4,W,8);swirl(m,x,y+h+.35,z,r*1.12,cs,tw)};
+    tower(-3,2.2,.95,2.4,['#3d8bff','#fff'],.5);tower(3,2.2,.95,2.7,['#35b87a','#ffd23f'],-.5);tower(-3,-2.2,.95,3.5,['#ffd23f','#ef3f3f'],.6);tower(3,-2.2,.95,3.6,['#ef3f3f','#fff'],0);
+    tower(0,2.75,.72,1.6,['#ff8a3c','#35a86b'],.7);tower(3.55,0,.68,1.9,['#8b6bf0','#ffd23f'],.7);
+    m.cyl(0,2.35,0,1.6,1.5,4.2,R,8).cyl(0,4.3,0,1.72,1.72,.24,W,8).cyl(0,6.45,0,1.75,1.75,.28,W,8);for(let i=0;i<8;i++){const a=(i+.5)/8*Math.PI*2;turn(m,Math.cos(a)*1.42,4.85,Math.sin(a)*1.42,Math.PI/2-a,.5,1.2,.1,D)}
+    lathe(m,0,6.7,0,[[1.6,0],[1.15,1.5],[.75,2.9],[.42,4]],'#e8664a',8);for(let i=0;i<8;i++){const a=i/8*Math.PI*2,c=Math.cos(a),s=Math.sin(a);strut(m,[c*1.6,6.7,s*1.6],[c*.44,10.7,s*.44],.16,.1,W)}
+    m.cyl(0,10.65,0,.5,.5,.5,W,8);swirl(m,0,11.1,0,.72,['#ffd23f','#ffb62e'],0,10)}},
+  bridge:{n:'伦敦塔桥',w:16.4,h:12,d:5.6,from:9,len:16,sit:1,c:'#5fa8dc',make:m=>{
+    const S='#ead7b0',T='#d2b889',B='#58a9e0',W='#f7fbff',R='#4b5f8a',D='#39425e',G='#ffd23f';
+    m.box(0,0,0,16.4,.3,5.6,'#4fb4e8');for(const[x,z]of[[-6,2],[-1,2.2],[1.2,-2],[6,1.9],[0,1.2]])m.box(x,.3,z,1.1,.05,.14,'#bfe9ff');
+    for(const s of[-1,1]){const x=s*3.7;m.box(x,.2,0,3.4,1.3,4.9,T).box(x,1.5,0,3,.3,4.3,S);
+      m.box(x,1.8,-1.25,2.5,6.6,.8,S).box(x,1.8,1.25,2.5,6.6,.8,S).box(x,4.4,0,2.5,4,1.8,S);for(const y of[4.3,6.2,8.2])m.box(x,y,0,2.7,.22,3.5,T); // 桥面从塔中间穿过去
+      for(const y of[4.75,6.7])for(const q of[-.55,.55])m.box(x+q,y,1.68,.6,1.1,.1,D).box(x+1.27,y,q,.1,1.1,.6,D);m.box(x,2.2,1.68,.9,1.5,.1,D);
+      for(const u of[-1,1])for(const z of[-1,1]){const X=x+u*1.25,Z=z*1.65;m.box(X,1.8,Z,.55,7.2,.55,T).box(X,9,Z,.66,.2,.66,W);taper(m,X,9.2,Z,.56,.56,.05,.05,1.3,R)}
+      taper(m,x,8.4,0,2.3,3,.3,.5,2.7,R);m.box(x,11,0,.14,.9,.14,G);
+      m.box(s*7.55,.2,0,1.5,4,3.4,S).box(s*7.55,4.2,0,1.7,.25,3.6,T);taper(m,s*7.55,4.45,0,1.5,3.2,.3,1.6,.9,R);
+      for(const z of[-1.5,1.5]){let p=null;for(let i=0;i<=6;i++){const t=i/6,X=s*(4.9+t*2.1),Y=7.2-5.6*t+2.6*t*t;if(p)strut(m,p,[X,Y,z],.26,.26,B);p=[X,Y,z];if(i&&i<6)m.box(X,2.7,z,.1,Y-2.7,.1,W)}}}
+    m.box(0,2.3,0,14.6,.4,3,'#5b6078').box(0,2.5,1.45,14.6,.5,.16,B).box(0,2.5,-1.45,14.6,.5,.16,B);for(let i=0;i<6;i++)m.box(-1.9+i*.76,2.71,0,.4,.03,.14,W);
+    for(const z of[-.95,.95]){m.box(0,6.7,z,5,.2,.6,B).box(0,7.4,z,5,.2,.6,B);for(let i=0;i<7;i++)m.box(-2.1+i*.7,6.9,z,.12,.5,.5,W)}
+    m.box(-1.1,2.72,.7,1.2,.95,.55,'#ef3f3f').box(-1.1,3.1,.7,1.22,.2,.57,D)}}, // 红色双层巴士
+  empire:{n:'帝国大厦',w:6.8,h:24,d:5.8,from:11,len:16,c:'#cfc4d6',make:m=>{
+    const A='#e2d8e2',B='#c4b7ca',W='#fbf7fb',D='#46507a',L='#ffe58a',G='#ffd23f';
+    const block=(y,w,h,d)=>{m.box(0,y,0,w,h,d,A).box(0,y+h-.18,0,w+.16,.22,d+.16,W);const n=Math.round(w/.85),k=Math.round(d/.85),f=Math.max(1,Math.floor((h-.4)/1.25));
+      for(let i=0;i<n;i++)for(let j=0;j<f;j++)m.box((i-(n-1)/2)*.85,y+.3+j*1.25,d/2,.42,.95,.1,(i*5+j*3)%8<1?L:D);for(let i=0;i<k;i++)for(let j=0;j<f;j++)m.box(w/2,y+.3+j*1.25,(i-(k-1)/2)*.85,.1,.95,.42,(i*3+j*5)%8<1?L:D);
+      for(const x of[-1,1])m.box(x*(w/2-.1),y,d/2-.1,.36,h,.36,B)};
+    m.box(0,0,0,6.8,.25,5.8,'#b9bfce');block(.25,6.4,2.9,5.4);m.box(0,.25,2.75,1.4,1.7,.14,G).box(0,.25,2.8,1,1.4,.14,D);
+    block(3.15,5.2,2.8,4.4);block(5.95,4.3,8.2,3.6);block(14.15,3.5,1.7,2.9);block(15.85,2.7,1.5,2.2);
+    m.box(0,17.35,0,1.9,.4,1.6,B).box(0,17.75,0,1.3,1.7,1.2,A);for(const x of[-.35,.35])m.box(x,17.9,.6,.26,1.3,.1,L);m.box(.65,17.9,0,.1,1.3,.5,L);
+    for(const s of[-1,1])taper(m,s*.8,17.75,0,.4,.9,.1,.5,1.4,W);
+    m.cyl(0,19.45,0,.62,.5,.5,W,8);lathe(m,0,19.95,0,[[.5,0],[.36,.5],[.14,.8]],B,8);m.box(0,20.7,0,.2,1.8,.2,'#8d93a6').box(0,22.5,0,.11,1.5,.11,'#ef3f3f')}},
+  fuji:{n:'富士山',w:17,h:10.6,d:12.6,from:13,len:16,rare:1,c:'#6b8fd8',make:m=>{
+    const A='#5f86d2',B='#4f74bf',S='#ffffff',N=18,E=.74;
+    m.cyl(0,0,0,8.4,8.2,.35,'#8ed23c',N).cyl(0,.35,0,7.7,7.2,.45,'#6fb83a',N);for(let i=2;i<m.p.length;i+=3)m.p[i]*=E;
+    const prof=[[7,.8],[5.7,1.8],[4.6,3],[3.65,4.4],[2.85,5.9],[2.2,7.4],[1.65,8.9],[1.4,9.6],[1,9.25],[0,9.15]],P=(a,b)=>prof.slice(a,b).map(p=>new T3.Vector2(...p));
+    // 雪线是锯齿形；山脊一凸一凹
+    const put=(v,snow)=>{const i=Math.round(Math.atan2(v.x,v.z)/(Math.PI*2)*N),odd=((i%2)+2)%2,k=1+(odd?.045:-.045)*(v.y<9?1:0);if(Math.abs(v.y-5.9)<.01){const u=odd?-1.15:.75,g=1-u*.1;v.y+=u;v.x*=g;v.z*=g}v.set(v.x*k,v.y,v.z*k*E)};
+    for(let i=0;i<N;i++){m.add(new T3.LatheGeometry(P(0,5),1,i/N*Math.PI*2,Math.PI*2/N),i%4<2?A:B,v=>put(v));m.add(new T3.LatheGeometry(P(4,10),1,i/N*Math.PI*2,Math.PI*2/N),i%4<2?S:'#e6eefc',v=>put(v))}
+    for(const[x,y,z,r]of[[-5.4,4.3,2.6,1],[-4.4,4.1,3,.75],[-6.2,4.1,2.4,.7],[4.6,5.8,1.8,.85],[5.5,5.6,1.5,.65]])m.blob(x,y,z,r*1.25,r*.62,r*.75,'#fff'); // 云
+    const tree=(x,z,c)=>{m.box(x,.5,z,.22,.7,.22,'#7a4b3a').blob(x,1.6,z,.72,.62,.62,c)};tree(-4.6,4.3,'#ffa9cc');tree(-3.3,4.9,'#ff8fbd');tree(3.7,4.7,'#ffa9cc');tree(5.2,4,'#ff8fbd');tree(6.9,2,'#ffa9cc');
+    const R='#ef4a33';for(const x of[-.95,.95])m.box(x,.4,5.3,.28,2.1,.28,R);m.box(0,1.75,5.3,2.3,.2,.2,R).box(0,2.4,5.3,3,.26,.34,R).box(0,2.64,5.3,3.2,.14,.42,'#33384a')}}, // 鸟居
   pisa:{n:'比萨斜塔',w:4.6,h:11.4,d:4.6,from:5,len:15,c:'#f6ecd6',make:m=>{
     const W='#fffaf0',S='#e9dcc0',D='#8d86a0',from=m.p.length;
     m.cyl(0,0,0,2.2,2.2,.3,S,14).cyl(0,.3,0,1.75,1.75,1.9,S,14).cyl(0,2.2,0,2,2,.22,W,14);
