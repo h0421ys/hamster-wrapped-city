@@ -692,6 +692,13 @@ function frame(t){if(stop)return;const raw=t-last,dt=clamp(raw/1000||.016,.001,.
 const T=/^#ring(\d{1,2})$/.exec(location.hash);let fpsBox=null,fpsN=0,fpsT=0;
 if(T){fpsBox=document.body.appendChild(document.createElement('div'));fpsBox.className='card';fpsBox.style.cssText='position:fixed;left:12px;bottom:140px;padding:6px 12px;font-size:15px;pointer-events:none'}
 reset(T?clamp(+T[1],1,40):1);showBest();howTo();if(/[?&]mode=run\b/.test(location.search))setMode('run');if(document.fonts)document.fonts.ready.then(()=>dirty=2);requestAnimationFrame(frame);
+/* 自动更新：手机浏览器会缓存旧页面。打开时问一下服务器，有新版本就在开始界面上刷新一次；每个新版本最多刷新一次，不会反复刷新 */
+(async()=>{try{
+  const r=await fetch(location.pathname,{cache:'no-cache'}),now=Date.parse(r.headers.get('last-modified')),mine=Date.parse(document.lastModified);
+  if(!r.ok||!(now>mine+1000)||sessionStorage.getItem('updated')===String(now))return;
+  await r.text();await Promise.all(['cadence.js','facing.js'].map(f=>fetch(f,{cache:'reload'})));
+  if(paused&&!opening&&!over){sessionStorage.setItem('updated',now);location.reload()}
+}catch(e){}})();
 window.game={me,open,endGame,again,onShake,legs,setMode,get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
 }
 </script>
