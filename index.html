@@ -22,6 +22,7 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #hud h1{font:400 24px/1.1 "ZCOOL KuaiLe",system-ui;margin:0}
 #speed{position:fixed;left:50%;top:14px;transform:translateX(-50%);margin:0;text-align:center;pointer-events:none;font:400 44px/1 "ZCOOL KuaiLe",system-ui;font-variant-numeric:tabular-nums;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
 #speed small{display:block;font-size:18px;-webkit-text-stroke-width:5px}
+#left{margin:2px 0 0;font:400 20px/1.1 "ZCOOL KuaiLe",system-ui;font-variant-numeric:tabular-nums}#left.low{color:#d8342c}
 /* 窄屏幕：圈数牌缩小，把速度放在它和“结束”中间 */
 @media(max-width:560px){#hud{gap:8px;padding:7px 12px 7px 7px}#hud svg{width:52px;height:52px}#hud h1{font-size:20px}#speed{left:158px;right:92px;transform:none;font-size:38px}}
 @media(max-width:350px){#speed{left:163px;right:85px;top:20px;font-size:27px;-webkit-text-stroke-width:5px}#speed small{font-size:15px;-webkit-text-stroke-width:4px}}
@@ -41,12 +42,14 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #best{position:relative;margin:0;font:400 20px/1.2 "ZCOOL KuaiLe",system-ui;min-height:24px}
 #how{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));margin:0;text-align:center;font:400 20px/1.3 "ZCOOL KuaiLe",system-ui;-webkit-text-stroke:5px #fffdf6;paint-order:stroke fill}
 .mode{position:relative;display:flex;gap:4px;padding:5px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 #33384a40;font:400 20px/1 "ZCOOL KuaiLe",system-ui}button.mode:hover{background:var(--card)}
+#timed{position:relative;display:flex;gap:10px;align-items:center;padding:6px 8px 6px 16px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 #33384a40;font:400 20px/1 "ZCOOL KuaiLe",system-ui}#timed:hover{background:var(--card)}
+#timed i{width:52px;height:30px;border-radius:15px;background:#33384a40;transition:background .15s}#timed i::before{content:"";display:block;width:24px;height:24px;margin:3px;border-radius:50%;background:#fff;transition:transform .15s}#timed[aria-checked=true] i{background:var(--hot)}#timed[aria-checked=true] i::before{transform:translateX(22px)}
 #board .mode{margin:0 auto 12px;background:#33384a14;box-shadow:none}
 .mode span{padding:10px 16px;border-radius:13px;opacity:.6}.mode[aria-checked=false] span:first-child,.mode[aria-checked=true] span:last-child{background:var(--hot);color:#fff;opacity:1}
 @keyframes sway{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg) translateY(7px)}}
 @keyframes blink{0%,58%{opacity:1}70%,88%{opacity:0}100%{opacity:1}}
 @keyframes pull{0%{transform:none}24%{transform:translateY(38px)}100%{transform:translateY(-150vh)}}
-#start.out{pointer-events:none}#start.out::before{opacity:0}#start.out #sign{animation:pull .62s cubic-bezier(.45,0,.85,.45) forwards}#start.out #go,#start.out #best,#start.out .mode,#start.out #how{animation:none;opacity:0;transition:opacity .1s}
+#start.out{pointer-events:none}#start.out::before{opacity:0}#start.out #sign{animation:pull .62s cubic-bezier(.45,0,.85,.45) forwards}#start.out #go,#start.out #best,#start.out .mode,#start.out #timed,#start.out #how{animation:none;opacity:0;transition:opacity .1s}
 #end{position:fixed;right:12px;top:12px;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 20px/1 "ZCOOL KuaiLe",system-ui;padding:6px 18px}
 #aim{display:none;position:fixed;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));min-width:84px;min-height:60px;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 22px/1 "ZCOOL KuaiLe",system-ui;touch-action:manipulation}body.run #aim{display:block}
 #over{position:fixed;inset:0;display:grid;place-items:center;z-index:5;overflow:hidden}
@@ -64,22 +67,22 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 body.menu #end,body.menu #aim,body.menu #speed,body.menu #hud,body.menu .tag,body.menu #tip,body.menu #toast{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#sign,#go,#board{animation:none}}
 /* 矮屏幕：结算牌收紧；手机横放时左右两栏 */
-@media(max-height:680px){#board{padding:10px 20px}#board h2{font-size:36px}#cut{width:min(34vw,18vh,130px)}#stats{margin:6px 0 10px}#stats div{padding:2px}}
-@media(max-height:480px){#start{gap:8px;padding-bottom:34px}#sign{width:min(60vw,46vh)}#go{font-size:34px;-webkit-text-stroke-width:7px}#how{bottom:calc(8px + env(safe-area-inset-bottom))}#best{min-height:0}
+@media(max-height:680px){#start{gap:12px;padding-bottom:44px}#sign{width:min(76vw,44vh)}#board{padding:10px 20px}#board h2{font-size:36px}#cut{width:min(34vw,18vh,130px)}#stats{margin:6px 0 10px}#stats div{padding:2px}}
+@media(max-height:480px){#start{gap:8px;padding-bottom:34px}#sign{width:min(60vw,46vh)}#go{font-size:34px;-webkit-text-stroke-width:7px}#how{bottom:calc(8px + env(safe-area-inset-bottom))}#best{min-height:0;font-size:17px}#start .mode,#timed{font-size:17px;min-height:38px;padding-top:3px;padding-bottom:3px}#start .mode span{padding:8px 14px}
 #board{width:min(92vw,620px);display:grid;grid-template-columns:1fr 1.3fr;column-gap:22px;align-items:center}#board>:not(i){grid-column:1}#board>#stats,#board>.mode,#board>#again{grid-column:2}#stats{grid-row:1/4}#board>.mode{grid-row:4}#again{grid-row:5}#cut{width:min(24vw,40vh)}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body class="menu">
 <canvas id="c" tabindex="0" aria-label="仓鼠滚轮游戏画面"></canvas>
-<section id="hud" class="card"><svg viewBox="-50 -50 100 100" id="ring" aria-hidden="true"></svg><div><h1 id="lv">第 1 圈</h1></div></section>
+<section id="hud" class="card"><svg viewBox="-50 -50 100 100" id="ring" aria-hidden="true"></svg><div><h1 id="lv">第 1 圈</h1><p id="left" hidden></p></div></section>
 <p id="speed" aria-label="速度"><span>0</span><small>km/h</small></p>
 <div id="toast" role="status"></div>
 <button id="end">结束</button>
 <button id="aim">校准</button>
 <section id="over" hidden aria-label="结算"><div id="board" class="card"><i></i><i></i>
 <p id="newbest">新纪录！</p><svg id="cut" viewBox="-46 -46 92 92" aria-hidden="true"></svg><h2 id="top"></h2><p id="old"></p><dl id="stats"></dl><button class="mode" type="button" role="switch" aria-checked="false" aria-label="运动模式"><span>普通模式</span><span>运动模式</span></button><button id="again">再卷一次</button></div></section>
-<div id="start" role="button" tabindex="0" aria-label="鼠你最卷，点击开卷"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><button class="mode" type="button" role="switch" aria-checked="false" aria-label="运动模式"><span>普通模式</span><span>运动模式</span></button><p id="best"></p><p id="how"></p></div>
+<div id="start" role="button" tabindex="0" aria-label="鼠你最卷，点击开卷"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><button class="mode" type="button" role="switch" aria-checked="false" aria-label="运动模式"><span>普通模式</span><span>运动模式</span></button><p id="best"></p><button id="timed" type="button" role="switch" aria-checked="false">限时 3 分钟<i></i></button><p id="how"></p></div>
 <div id="tip" class="card">方向键或 WASD 滚动，手机上按住屏幕拖动<i id="bar"></i></div>
 <script>
 // 游戏没能跑起来时，在开始界面上说明原因，不让玩家对着没反应的按钮干等
@@ -350,7 +353,7 @@ class Wheel{
         if(crush){items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],3,1);if(this===me)snd('crunch');continue}
         if(this.done||this.cool>0)continue;
         this.cool=(it.K.need>1?.3:.08)/Math.pow(this.g,1.6)/(1+3*this.rush);
-        this.attach(it.K,it.v,-Math.PI/2+.5-this.roll,pose(it,true));items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],6,1);if(this===me){const S=this.st;S.total++;S.kinds[it.K.n]=(S.kinds[it.K.n]||0)+1;if(it.K.need<2||this.g<1.6||rnd()<.5)snd('pick',it.K.need);hud()}}
+        this.attach(it.K,it.v,-Math.PI/2+.5-this.roll,pose(it,true));items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],6,1);if(this===me){const S=this.st;if(it.K.need>1&&it.K!==KIND.court)S.homes++;S.kinds[it.K.n]=(S.kinds[it.K.n]||0)+1;if(it.K.need<2||this.g<1.6||rnd()<.5)snd('pick',it.K.need);hud()}}
       else if(this.v>0&&dx*fx+dz*fz>0){this.x-=fx*.25;this.z-=fz*.25;
         if(this.v>2){it.shake=1;this.stun=.3;if(this===me&&jogging()){snd('bonk');this.detour=.7;this.dir=this.h+(-dx*fz+dz*fx>0?1.5:-1.5)}else if(this===me){snd('bonk');if(this.coast)this.face=mod(this.h+(rnd()<.5?1.9:-1.9));else toast(`${it.K.n}还太大，要第 ${it.K.need} 圈`)}else{this.detour=.9;this.dir=this.h+(rnd()<.5?1.7:-1.7)}puff(this.x+cx,1.2,this.z+cz,'#ffd573',5,1)}
         this.v=-this.v*.55;this.rush*=.3}}}
@@ -444,14 +447,16 @@ let mode='play';const jogging=()=>mode==='run'&&legs.on;
 let auto=0,paused=true,opening=false;
 function reset(n=1){
   for(const w of[me,...rivals])if(w.host){w.host=null;scene.add(w.rig);w.rig.scale.set(1,1,1)}
-  me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset()}me.going=false;me.face=null;me.st={kinds:{},total:0,crush:0,fly:0,time:0,top:n,best0:best};items=[];cells.clear();seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
+  me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset()}me.going=false;me.face=null;me.st={kinds:{},homes:0,vmax:0,moved:false,crush:0,fly:0,time:0,top:n,best0:best};items=[];cells.clear();seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
   wheels.slice(1).forEach((w,i)=>w.build(n<3?1:Math.max(1,n+[-2,0,1][i]),-10+[26,-24,8][i]*me.g,9.5+[-PZ,PZ,2*PZ][i]*Math.ceil(me.g)));
   stream(true);if(n===1){put('seed',-3,9.5);put('cone',1,9.7);put('tree',5,9.3);put('seed',9,9.5)}
-  if(paused)dirty=3;tip('');$('toast').style.opacity=0;hud()}
+  if(paused)dirty=3;tip('');$('toast').style.opacity=0;hud();kmh=0;countdown()}
 
 /* ---------- 开始、新手提示、最高纪录 ---------- */
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const bestKey=()=>mode==='run'?'best-run':'best'; // 两个模式各记各的最高纪录
+// 限时：从仓鼠第一次滚起来开始倒数，到点直接结算
+const LIMIT=180;let timed=false;
+const bestKey=()=>(mode==='run'?'best-run':'best')+(timed?'-3min':''); // 两个模式、限时和不限时，各记各的最高纪录
 let best=+store.get('best')||0,dirty=3;
 function showBest(){$('best').textContent=best>1?`最高纪录：第 ${best} 圈`:''}
 async function open(){
@@ -469,6 +474,8 @@ function setMode(m){
   if(!paused||opening)return;mode=m;document.body.classList.toggle('run',m==='run');for(const b of modeBtns)b.setAttribute('aria-checked',m==='run');howTo();best=+store.get(bestKey())||0;showBest();
   wheels.length=1;if(m==='play')wheels.push(...rivals);for(const w of rivals){w.rig.visible=m==='play';w.tag.style.display=m==='play'?'':'none'}
   if(!over)reset(1)} // 在结算页切换时先不动画面，点“再卷一次”才重新开始
+$('timed').onclick=e=>{e.stopPropagation();if(!paused||opening||over)return;timed=!timed;$('timed').setAttribute('aria-checked',timed);best=+store.get(bestKey())||0;showBest();reset(1)};
+function countdown(){const n=Math.max(0,Math.ceil(LIMIT-me.st.time)),t=`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`,L=$('left');L.hidden=!timed;if(!timed||L.textContent===t)return;L.textContent=t;L.classList.toggle('low',n<=10);if(n&&n<=10)snd('click')}
 for(const b of modeBtns)b.onclick=e=>{e.stopPropagation();setMode(mode==='run'?'play':'run')};
 /* ---------- 结束和结算 ---------- */
 let over=false;
@@ -476,7 +483,7 @@ function endGame(){
   if(paused||over)return;paused=over=true;awake(false);const S=me.st,k=Object.entries(S.kinds).sort((a,b)=>b[1]-a[1])[0],m=Math.floor(S.time/60),c=Math.floor(S.time%60);
   document.body.classList.add('menu');if(audio.ac)audio.rg.gain.setTargetAtTime(0,audio.ac.currentTime,.05);
   $('cut').innerHTML=$('ring').innerHTML;$('top').textContent=`第 ${S.top} 圈`;$('newbest').hidden=!(S.top>S.best0&&S.top>1);$('old').textContent=`最高纪录：第 ${Math.max(best,S.top)} 圈`;$('old').hidden=!$('newbest').hidden;
-  $('stats').innerHTML=[['卷起',`${S.total} 个`],['卷得最多',k?`${k[0]} ×${k[1]}`:'还没有'],...(mode==='run'?[]:[['碾扁对手',`${S.crush} 次`],['撞飞对手',`${S.fly} 次`]]),['用时',m?`${m} 分 ${c} 秒`:`${c} 秒`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('stats').innerHTML=[['最高速度',`${Math.round(S.vmax)} km/h`],['卷起楼房',`${S.homes} 栋`],['卷得最多',k?`${k[0]} ×${k[1]}`:'还没有'],...(mode==='run'?[]:[['碾扁对手',`${S.crush} 次`],['撞飞对手',`${S.fly} 次`]]),...(timed?[]:[['用时',m?`${m} 分 ${c} 秒`:`${c} 秒`]])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('over').className='';$('over').hidden=false;snd('squash');setTimeout(()=>$('again').focus({preventScroll:true}),50)}
 function again(){
   if(!over||opening)return;opening=true;initAudio();awake();$('over').className='out';setTimeout(()=>snd('pull'),130);reset(1);
@@ -589,7 +596,7 @@ function begin(){auto=0;initAudio()}
 addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='KeyM'){toggleSound();toast(audio.sfx?'声音：开':'声音：关')}
   const n={Digit1:1,Digit2:4,Digit3:10,Digit4:22}[e.code];if(n&&!over){initAudio();reset(n);open()}});
-addEventListener('keydown',e=>{if(e.target.classList?.contains('mode')&&/^(Enter|Space)$/.test(e.code))return;if(paused){if(!over&&(MAP[e.code]||e.code==='Enter')){e.preventDefault();open()}return}const k=MAP[e.code];if(!k||/INPUT|BUTTON|SUMMARY/.test(e.target.tagName))return;e.preventDefault();if(!e.repeat&&me.host){me.taps++;snd('tap')}keys[k]=1;begin()});
+addEventListener('keydown',e=>{if(e.target.matches?.('.mode,#timed')&&/^(Enter|Space)$/.test(e.code))return;if(paused){if(!over&&(MAP[e.code]||e.code==='Enter')){e.preventDefault();open()}return}const k=MAP[e.code];if(!k||/INPUT|BUTTON|SUMMARY/.test(e.target.tagName))return;e.preventDefault();if(!e.repeat&&me.host){me.taps++;snd('tap')}keys[k]=1;begin()});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;drag=null});
 let drag=null;const cv=$('c');
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(me.host){me.taps++;snd('tap')}drag={x:e.clientX,y:e.clientY,dx:0,dy:0};begin()};
@@ -659,15 +666,15 @@ function fx(dt){
 
 /* 速度显示：把游戏里的 1 格当作 1 米，换算成公里每小时；每 0.1 秒更新，数字不会乱跳 */
 let kmh=0,kmhT=0;const kmhBox=$('speed').firstChild;
-function speedo(dt){kmh+=((me.host?0:Math.abs(me.v)*3.6)-kmh)*Math.min(1,dt*8);if((kmhT-=dt)>0)return;kmhT=.1;const t=String(kmh<1?0:Math.round(kmh));if(kmhBox.textContent!==t)kmhBox.textContent=t}
+function speedo(dt){kmh+=((me.host?0:Math.abs(me.v)*3.6)-kmh)*Math.min(1,dt*8);me.st.vmax=Math.max(me.st.vmax,kmh);if((kmhT-=dt)>0)return;kmhT=.1;const t=String(kmh<1?0:Math.round(kmh));if(kmhBox.textContent!==t)kmhBox.textContent=t}
 
 /* ---------- 主循环 ---------- */
 const ray=new T3.Ray(),bx=new T3.Box3(),hit=new T3.Vector3(),camDir=new T3.Vector3();
 function step(dt){
-  me.st.time+=dt;
+  const S=me.st;if(S.moved||=Math.abs(me.v)>.5)S.time+=dt;
   for(const it of items){it.x+=it.vx*dt;it.s=1;it.shake=Math.max(0,it.shake-dt*2);it.rz=it.shake?Math.sin(it.shake*25)*.03*it.shake:0}
   for(const w of wheels)if(!w.host)w.step(dt);for(const w of wheels)if(w.host)w.step(dt);
-  fight();herd();stream();fx(dt);view(dt);rollSound();speedo(dt)}
+  fight();herd();stream();fx(dt);view(dt);rollSound();speedo(dt);countdown();if(timed&&S.time>=LIMIT)endGame()}
 function view(dt){
   const E=eye(),R=E.r,as=innerWidth/innerHeight,base=(3.6+RAD[E.lv-1]*Math.pow(E.g,.94)*2.35)*(1+.3*E.rush);view.zoom=view.zoom?view.zoom+(base-view.zoom)*Math.min(1,dt*2):base;
   const H=view.zoom*Math.max(1,.8/as);cam.left=-H*as;cam.right=H*as;cam.top=H;cam.bottom=-H;
@@ -699,7 +706,7 @@ reset(T?clamp(+T[1],1,40):1);showBest();howTo();if(/[?&]mode=run\b/.test(locatio
   await r.text();await Promise.all(['cadence.js','facing.js'].map(f=>fetch(f,{cache:'reload'})));
   if(paused&&!opening&&!over){sessionStorage.setItem('updated',now);location.reload()}
 }catch(e){}})();
-window.game={me,open,endGame,again,onShake,legs,setMode,get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
+window.game={me,open,endGame,again,onShake,legs,setMode,get timed(){return timed},get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
 }
 </script>
 </body>
