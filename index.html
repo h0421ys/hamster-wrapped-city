@@ -105,6 +105,7 @@ addEventListener('error',()=>{if(window.game)return;const g=document.getElementB
 <script src="three.min.js"></script>
 <script src="cadence.js"></script>
 <script src="facing.js"></script>
+<script src="night.js"></script>
 <script src="landmarks.js"></script>
 <script src="buildings.js"></script>
 <script>
@@ -116,8 +117,11 @@ let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 /* ---------- 建模工具：所有模型都是带顶点色的方块/多面体 ---------- */
 class Model{
-  constructor(sit,lite,cut=1){this.p=[];this.c=[];this.sit=sit;this.lite=lite;this.cut=cut} // cut：每一段切多长，越大越省
+  constructor(sit,lite,cut=1){this.p=[];this.c=[];this.e=[];this.glow=null;this.parts=0;this.signs=[];this.sit=sit;this.lite=lite;this.cut=cut} // cut：每一段切多长，越大越省
+  // 夜里会亮的面：lit(亮度, 霓虹色号) 之后加的零件都发光，lit() 恢复自动（按 NIGHT.GLOW 里的颜色判断）
+  lit(g,hue=-1){this.glow=g===undefined?null:[g,hue];return this}
   add(g,color,fn){
+    const id=(++this.parts*.618034)%1,[e,hue]=this.glow||[this.sit?0:NIGHT.GLOW[color]||0,-1];if(e)this.e.push([this.p.length/3,(g.index?g.index:g.attributes.position).count,e,hue+2,id]);
     g=g.index?g.toNonIndexed():g; const a=g.attributes.position,k=col(color),v=new T3.Vector3();
     for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);fn&&fn(v);this.p.push(v.x,v.y,v.z);this.c.push(k.r,k.g,k.b)}
     return this}
@@ -135,15 +139,15 @@ class Model{
   disc(x,y,z,r,t,color,side){return this.add(new T3.CylinderGeometry(r,r,t,12),color,v=>{const u=v.x,h=v.y,w=v.z;side?v.set(x+h,y+w,z+u):v.set(x+u,y+w,z+h)})}
   text(s,x,y,z,px,color){
     const F={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',R:'65655',S:'34216',T:'72222',U:'55557',2:'61247',4:'55711'};
-    x-=(s.length*4-1)*px/2;
+    const was=this.glow;if(!was)this.lit(1);this.signs.push([x,y+2.5*px,z,s.length*4*px,color]);x-=(s.length*4-1)*px/2;
     for(const ch of s){[...F[ch]].forEach((n,r)=>{for(let b=0;b<3;b++)if(n&(4>>b))this.box(x+(b+.5)*px,y+(4-r)*px,z,px,px,.12,color)});x+=4*px}
-    return this}
-  awning(x,y,z,w,d,a,b){const n=Math.round(w/.36),s=w/n;
-    for(let i=0;i<n;i++)this.box(x-w/2+(i+.5)*s,y,z+d/2,s,.14,d,i%2?a:b,v=>{v.y-=(v.z-z)*.55});return this}
+    this.glow=was;return this}
+  awning(x,y,z,w,d,a,b){const n=Math.round(w/.36),s=w/n;this.lit(.3);
+    for(let i=0;i<n;i++)this.box(x-w/2+(i+.5)*s,y,z+d/2,s,.14,d,i%2?a:b,v=>{v.y-=(v.z-z)*.55});return this.lit()}
   ac(x,y,z){return this.box(x,y,z,.5,.4,.4,'#f4f6f8').box(x,y+.09,z+.21,.24,.22,.04,'#3c4152')}
-  roof(w,h,d,c,top){const t=.22;return this.box(0,h,0,w,.06,d,top)
-    .box(0,h,d/2-t/2,w,.35,t,c).box(0,h,-d/2+t/2,w,.35,t,c).box(w/2-t/2,h,0,t,.35,d-2*t,c).box(-w/2+t/2,h,0,t,.35,d-2*t,c)}
-  geo(){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T3.Float32BufferAttribute(this.c,3));g.setAttribute('normal',new T3.Float32BufferAttribute(this.p.map((_,i)=>i%3===1?1:0),3)); /* 占位法线：着色用 flatShading，阴影计算需要非零法线 */g.computeBoundingSphere();g.computeBoundingBox();return g}
+  roof(w,h,d,c,top){const t=.22,hue=this.hue??0;return this.box(0,h,0,w,.06,d,top).lit(.85,hue)
+    .box(0,h,d/2-t/2,w,.35,t,c).box(0,h,-d/2+t/2,w,.35,t,c).box(w/2-t/2,h,0,t,.35,d-2*t,c).box(-w/2+t/2,h,0,t,.35,d-2*t,c).lit()}
+  geo(){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T3.Float32BufferAttribute(this.c,3));g.setAttribute('normal',new T3.Float32BufferAttribute(this.p.map((_,i)=>i%3===1?1:0),3)); /* 占位法线：着色用 flatShading，阴影计算需要非零法线；会亮的面在这里存发光数据，见 night.js */const N=g.attributes.normal;for(const[a,n,e,y,z]of this.e)for(let i=a;i<a+n;i++)N.setXYZ(i,e,y,z);g.computeBoundingSphere();g.computeBoundingBox();return g}
 }
 const glass='#39425e';
 /* w,h,d 主体尺寸；need 第几圈才能卷；len 占轮圈的弧长；sit=躺着贴（车、椅子） */
@@ -160,25 +164,26 @@ const KIND={
  seed:{n:'瓜子',w:1,h:1.6,d:.56,need:1,len:1.4,c:'#4b4657',float:[.42,.12,1.9],make:m=>husk(m)},
  bench:{n:'长椅',w:1.7,h:.9,d:.8,need:1,len:1.5,sit:1,c:'#f3b63a',make:m=>m.box(0,.36,.05,1.7,.12,.6,'#f3b63a').box(0,.5,-.28,1.7,.4,.1,'#f3b63a').box(-.6,0,.05,.12,.36,.5,'#4a4f60').box(.6,0,.05,.12,.36,.5,'#4a4f60')},
  tree:{n:'树',w:1.3,h:2.1,d:1.3,need:1,len:1.6,c:'#8fc42e',make:m=>m.box(0,0,0,.32,.6,.32,'#7a4b3a').box(0,.55,0,1.2,.8,1.2,'#8fc42e').box(0,1.35,0,.85,.6,.85,'#a4d63c')},
- car:{n:'汽车',w:2.6,h:1.4,d:1.3,need:1,len:2,sit:1,c:'#ff6a4d',make:(m,c='#ff6a4d')=>{m.box(0,.25,0,2.6,.5,1.3,c).box(-.15,.75,0,1.4,.5,1.1,'#fbfdff').box(-.15,.82,0,1.15,.32,1.14,glass).box(-.15,.82,0,1.44,.32,.85,glass).box(1.28,.42,.4,.08,.16,.22,'#ffe9a0').box(1.28,.42,-.4,.08,.16,.22,'#ffe9a0');
+ lamp:{n:'路灯',w:.9,h:3,d:.9,need:1,len:1.6,c:'#ffd98a',make:m=>m.box(0,0,0,.5,.25,.5,'#4a4f60').box(0,.25,0,.16,2.1,.16,'#5b6078').box(0,2.3,0,.46,.1,.46,'#4a4f60').lit(1).box(0,2.4,0,.4,.45,.4,'#ffe2a0').lit().box(0,2.85,0,.56,.12,.56,'#4a4f60')},
+ car:{n:'汽车',w:2.6,h:1.4,d:1.3,need:1,len:2,sit:1,c:'#ff6a4d',make:(m,c='#ff6a4d')=>{m.box(0,.25,0,2.6,.5,1.3,c).box(-.15,.75,0,1.4,.5,1.1,'#fbfdff').box(-.15,.82,0,1.15,.32,1.14,glass).box(-.15,.82,0,1.44,.32,.85,glass).lit(1).box(1.28,.42,.4,.08,.16,.22,'#ffe9a0').box(1.28,.42,-.4,.08,.16,.22,'#ffe9a0').lit();
    for(const x of[-.8,.8])for(const z of[-.6,.6])m.box(x,0,z,.5,.5,.22,'#23263a')}},
  barber:{n:'理发店',w:4,h:3,d:3.4,need:2,len:2.7,c:'#5870d8',make:m=>{m.box(0,0,0,4,3,3.4,'#b98a6a').roof(4,3,3.4,'#8b6450','#e2c5a4').awning(0,2.05,1.7,4.1,.8,'#4f6be0','#fff').box(-.8,.5,1.7,1.7,1.1,.1,glass).box(1.1,0,1.7,.9,1.6,.1,glass).ac(-.9,3.06,-.4).ac(.8,3.06,-.6)
-   m.cyl(1.8,.7,1.95,.14,.14,.3,'#e8504f').cyl(1.8,1,1.95,.14,.14,.3,'#fff').cyl(1.8,1.3,1.95,.14,.14,.3,'#4f6be0').box(2,.6,-.2,.1,1,1.5,glass)}},
- burger:{n:'汉堡店',w:4,h:3,d:3.6,need:2,len:2.9,c:'#ef3f3f',make:m=>{m.box(0,0,0,4,2.2,3.6,'#fffaf0').box(0,2.2,0,4.2,.9,3.8,'#ef3f3f').text('BURGER',0,2.38,1.93,.13,'#fff').awning(0,1.95,1.8,4.1,.75,'#ef3f3f','#fff').box(0,.6,1.8,3.2,.85,.1,glass).box(2,.6,0,.1,.9,2.4,glass)
-   m.cyl(0,3.1,-.2,1,1.05,.25,'#e9ab5b',9).cyl(0,3.35,-.2,1.18,1.18,.14,'#8ed23c',9).cyl(0,3.49,-.2,1.05,1.05,.22,'#7a4430',9).box(0,3.7,-.2,1.6,.07,1.6,'#ffc933').blob(0,3.8,-.2,1.08,.72,1.08,'#f2b867')}},
+   m.lit(.8).cyl(1.8,.7,1.95,.14,.14,.3,'#e8504f').cyl(1.8,1,1.95,.14,.14,.3,'#fff').cyl(1.8,1.3,1.95,.14,.14,.3,'#4f6be0').lit().box(2,.6,-.2,.1,1,1.5,glass)}},
+ burger:{n:'汉堡店',w:4,h:3,d:3.6,need:2,len:2.9,c:'#ef3f3f',make:m=>{m.box(0,0,0,4,2.2,3.6,'#fffaf0').lit(.35).box(0,2.2,0,4.2,.9,3.8,'#ef3f3f').lit().text('BURGER',0,2.38,1.93,.13,'#fff').awning(0,1.95,1.8,4.1,.75,'#ef3f3f','#fff').box(0,.6,1.8,3.2,.85,.1,glass).box(2,.6,0,.1,.9,2.4,glass)
+   m.lit(.5).cyl(0,3.1,-.2,1,1.05,.25,'#e9ab5b',9).cyl(0,3.35,-.2,1.18,1.18,.14,'#8ed23c',9).cyl(0,3.49,-.2,1.05,1.05,.22,'#7a4430',9).box(0,3.7,-.2,1.6,.07,1.6,'#ffc933').blob(0,3.8,-.2,1.08,.72,1.08,'#f2b867').lit()}},
  cafe:{n:'咖啡店',w:5.2,h:2.9,d:3.6,need:2,len:3,c:'#ff86a8',make:m=>{m.box(0,0,0,5.2,2.9,3.6,'#4a6fa5').roof(5.2,2.9,3.6,'#3d5f91','#5d86c0').text('CAFE',0,2.2,1.86,.14,'#fff').awning(0,1.85,1.8,5.2,.95,'#ff86a8','#ffe3ea').box(-1.5,.5,1.8,1.7,.95,.1,'#ffeaa8').box(1.5,.5,1.8,1.7,.95,.1,'#ffeaa8').box(0,0,1.8,.9,1.6,.1,'#2f3d63').ac(-1.6,2.96,-.8).ac(-.8,2.96,-.8).box(2.6,.8,0,.08,.9,2,'#ffeaa8')
    for(const x of[-1.5,1.5])m.box(x,.1,2,1.7,.35,.35,'#8ed23c')}},
- bank:{n:'银行',w:6,h:4.2,d:4.2,need:3,len:4.2,c:'#f5c93b',make:m=>{m.box(-1.3,0,-.3,3.4,3.2,3.6,'#f6f7fa').box(-1.3,3.2,-.3,3.6,.3,3.8,'#dfe4ee').box(1.4,0,-.2,3,3.9,3.8,'#f6f7fa').box(1.4,3,.1,3.2,1,4.2,'#fff').text('BANK',1.4,3.2,2.24,.14,'#f0b41c').box(1.4,0,1.75,1,1.9,.1,'#3c4b93').box(.2,0,1.95,.3,3,.3,'#fff').box(2.6,0,1.95,.3,3,.3,'#fff').box(1.4,0,2,3.4,.2,.7,'#cfd5e0').ac(-2,3.5,-.6)
+ bank:{n:'银行',w:6,h:4.2,d:4.2,need:3,len:4.2,c:'#f5c93b',make:m=>{m.box(-1.3,0,-.3,3.4,3.2,3.6,'#f6f7fa').box(-1.3,3.2,-.3,3.6,.3,3.8,'#dfe4ee').box(1.4,0,-.2,3,3.9,3.8,'#f6f7fa').lit(.6,2).box(-1.3,3.2,-.3,3.62,.31,3.82,'#dfe4ee').lit().box(1.4,3,.1,3.2,1,4.2,'#fff').text('BANK',1.4,3.2,2.24,.14,'#f0b41c').box(1.4,0,1.75,1,1.9,.1,'#3c4b93').box(.2,0,1.95,.3,3,.3,'#fff').box(2.6,0,1.95,.3,3,.3,'#fff').box(1.4,0,2,3.4,.2,.7,'#cfd5e0').ac(-2,3.5,-.6)
    for(let i=0;i<4;i++)for(const y of[.6,1.9])m.box(-2.6+i*.72,y,1.52,.5,.9,.08,'#3c4b93');for(const y of[.6,1.9])m.box(2.92,y,-.3,.08,.9,2.6,'#3c4b93')}},
- police:{n:'警察局',w:5,h:4.6,d:4.2,need:3,len:4.4,c:'#2f3a55',make:m=>{m.box(0,0,0,5,2.1,4.2,'#fbfbfd').box(0,2.1,0,5.2,.3,4.4,'#2f3a55').box(0,2.4,-.2,4.4,1.4,3.6,'#fbfbfd').box(0,3.7,-.2,4.8,.9,4,'#2f3a55').text('POLICE',0,3.84,1.86,.14,'#ffd23f').box(0,4.6,-.4,1.6,.5,1.4,'#fff').box(-.25,5.1,-.4,.5,.3,.5,'#ff4b4b').box(.25,5.1,-.4,.5,.3,.5,'#3f8cff').box(0,0,2.1,1.1,1.6,.1,glass)
+ police:{n:'警察局',w:5,h:4.6,d:4.2,need:3,len:4.4,c:'#2f3a55',make:m=>{m.box(0,0,0,5,2.1,4.2,'#fbfbfd').lit(.8,1).box(0,2.1,0,5.2,.3,4.4,'#2f3a55').lit().box(0,2.4,-.2,4.4,1.4,3.6,'#fbfbfd').box(0,3.7,-.2,4.8,.9,4,'#2f3a55').text('POLICE',0,3.84,1.86,.14,'#ffd23f').box(0,4.6,-.4,1.6,.5,1.4,'#fff').lit(5).box(-.25,5.1,-.4,.5,.3,.5,'#ff4b4b').box(.25,5.1,-.4,.5,.3,.5,'#3f8cff').lit().box(0,0,2.1,1.1,1.6,.1,glass)
    for(const x of[-1.6,1.6])m.box(x,.6,2.1,1,1,.1,glass);for(const x of[-1.4,0,1.4])m.box(x,2.65,1.6,1,.8,.1,glass);m.box(2.5,.6,0,.1,1,3,glass).box(2.2,2.65,-.2,.1,.8,2.6,glass)}},
  hotel:{n:'酒店',w:5,h:4.8,d:4,need:3,len:4.5,c:'#e9cf95',make:m=>{m.box(0,0,-.3,5,4.4,3.4,'#f3dda8').roof(5,4.4,3.4,'#c79f74','#d9b78e').box(0,3.45,1.6,3.6,.95,.2,'#fff6df').text('HOTEL',0,3.55,1.74,.15,'#e8504f').box(0,2.05,1.7,5.2,.2,1,'#fff').box(0,0,.2,5.2,.14,4.2,'#fff')
    for(const x of[-2.3,-.8,.8,2.3])m.box(x,.14,2,.2,1.95,.2,'#fff');for(const x of[-1.6,0,1.6])m.box(x,2.4,1.4,.8,1,.1,glass).box(x,.3,1.4,.8,1.4,.1,glass);for(const y of[.7,2.5])for(const z of[-1.2,.4])m.box(2.5,y,z,.1,1,.8,glass);m.box(0,2.5,2.15,5,.08,.08,'#fff')}},
- market:{n:'超市',w:7.4,h:3.2,d:4.8,need:3,len:4,c:'#9be04a',make:m=>{m.box(.3,0,0,6.8,3,4.8,'#f4f6f8').roof(7.4,3,4.8,'#fff','#d5dbe4').box(-3,0,1.9,1.4,4.4,1.4,'#9be04a').text('24H',-3,3.2,2.62,.11,'#2f3a55').box(1,0,2.45,3,2.6,.2,'#3a4056').text('FRUIT',1,1.7,2.6,.12,'#9be04a').box(1,0,2.55,1.4,1.4,.1,'#bfe9ff').box(-1.4,.2,2.4,1.5,1.5,.1,glass).box(3.2,.2,2.4,.9,1.5,.1,glass).box(3.7,.4,0,.1,1.4,3.8,glass).ac(1.2,3.06,-1).ac(2,3.06,-1)}},
- court:{n:'篮球场',w:8,h:1.6,d:4.8,need:3,len:5,sit:1,c:'#5cc3ee',make:m=>{m.box(0,0,0,8,.18,4.8,'#5b6078').box(0,.18,0,7,.04,3.9,'#5cc3ee').box(0,.22,0,.1,.02,3.9,'#fff').box(0,.22,1.9,7,.02,.1,'#ffe15c').box(0,.22,-1.9,7,.02,.1,'#ffe15c').cyl(0,.22,0,.7,.7,.02,'#fff',12).cyl(0,.23,0,.58,.58,.02,'#5cc3ee',12)
+ market:{n:'超市',w:7.4,h:3.2,d:4.8,need:3,len:4,c:'#9be04a',make:m=>{m.box(.3,0,0,6.8,3,4.8,'#f4f6f8').roof(7.4,3,4.8,'#fff','#d5dbe4').lit(.5).box(-3,0,1.9,1.4,4.4,1.4,'#9be04a').lit().text('24H',-3,3.2,2.62,.11,'#2f3a55').box(1,0,2.45,3,2.6,.2,'#3a4056').text('FRUIT',1,1.7,2.6,.12,'#9be04a').box(1,0,2.55,1.4,1.4,.1,'#bfe9ff').box(-1.4,.2,2.4,1.5,1.5,.1,glass).box(3.2,.2,2.4,.9,1.5,.1,glass).box(3.7,.4,0,.1,1.4,3.8,glass).ac(1.2,3.06,-1).ac(2,3.06,-1)}},
+ court:{n:'篮球场',w:8,h:1.6,d:4.8,need:3,len:5,sit:1,c:'#5cc3ee',make:m=>{m.box(0,0,0,8,.18,4.8,'#5b6078').box(0,.18,0,7,.04,3.9,'#5cc3ee').box(0,.22,0,.1,.02,3.9,'#fff').lit(.9).box(0,.22,1.9,7,.02,.1,'#ffe15c').box(0,.22,-1.9,7,.02,.1,'#ffe15c').lit().lit(.35).cyl(0,.22,0,.7,.7,.02,'#fff',12).cyl(0,.23,0,.58,.58,.02,'#5cc3ee',12).lit()
    for(const s of[-1,1])m.box(s*2.9,.22,0,1.1,.02,1.5,'#3b9ccc').box(s*3.7,.2,0,.14,1.1,.14,'#fff').box(s*3.5,1,0,.1,.7,1.2,'#fff').box(s*3.42,1.1,0,.08,.3,.5,'#ef3f3f')}},
- tower:{n:'高楼',w:5.4,h:11,d:4.8,need:4,len:8.6,c:'#7a86b8',make:(m,c='#8b96c9')=>{m.box(0,0,0,5.4,1.4,4.8,'#5d678f').box(0,0,2.4,1.6,1.1,.1,'#ffeaa8');for(let f=0;f<8;f++){const y=1.4+f*1.15;m.box(0,y,0,5,1,4.4,c).box(0,y+1,0,5.3,.15,4.7,'#e8ebf7');for(let i=0;i<5;i++)m.box(-1.9+i*.95,y+.2,2.2,.6,.6,.08,(f*3+i*5)%7<2?'#ffe58a':glass);for(let i=0;i<4;i++)m.box(2.5,y+.2,-1.5+i,.08,.6,.62,(f*5+i*3)%7<2?'#ffe58a':glass)}
-   m.box(0,10.6,0,2.6,.7,2.2,'#5d678f').ac(-1.8,10.6,.8).ac(1.8,10.6,.8).box(.6,11.3,0,.12,1.2,.12,'#ef3f3f')}},
+ tower:{n:'高楼',w:5.4,h:11,d:4.8,need:4,len:8.6,c:'#7a86b8',make:(m,c='#8b96c9')=>{m.box(0,0,0,5.4,1.4,4.8,'#5d678f').box(0,0,2.4,1.6,1.1,.1,'#ffeaa8');for(let f=0;f<8;f++){const y=1.4+f*1.15;m.box(0,y,0,5,1,4.4,c).lit(f%2?.75:.4,f%2?m.hue:1).box(0,y+1,0,5.3,.15,4.7,'#e8ebf7').lit();for(let i=0;i<5;i++)m.box(-1.9+i*.95,y+.2,2.2,.6,.6,.08,(f*3+i*5)%7<2?'#ffe58a':glass);for(let i=0;i<4;i++)m.box(2.5,y+.2,-1.5+i,.08,.6,.62,(f*5+i*3)%7<2?'#ffe58a':glass)}
+   m.box(0,10.6,0,2.6,.7,2.2,'#5d678f').ac(-1.8,10.6,.8).ac(1.8,10.6,.8).lit(1).box(.6,11.3,0,.12,1.2,.12,'#ef3f3f').lit()}},
 };
 Object.assign(KIND,BUILDINGS);
 // 知名建筑：need 都是 4，再按 from 看圈数；放大到几乎占满一个街区，最高 32
@@ -187,8 +192,13 @@ for(const k in LANDMARKS){const L=LANDMARKS[k],s=Math.min(1.5,17.4/L.w,12.8/L.d,
 const FEAST=25; // 滚到这一圈以后，地图上会刷新巨型瓜子
 KIND.bigseed={n:'巨型瓜子',w:10,h:16,d:5.6,need:4,from:FEAST,len:24,c:'#4b4657',float:[2,.6,.9],grow:[10,10],make:m=>husk(m,1)};
 const enlarge=(m,g)=>{if(g)for(let i=0;i<m.p.length;i+=3){m.p[i]*=g[0];m.p[i+1]*=g[1];m.p[i+2]*=g[0]}return m};
+// 知名建筑夜里打泛光灯：本来不亮的面都微微透出自己的颜色
+function flood(m){const lit=m.e.slice().sort((a,b)=>a[0]-b[0]);let at=0;for(const[a,n]of[...lit,[m.p.length/3,0]]){if(a>at)m.e.push([at,a-at,.26,1,0]);at=Math.max(at,a+n)}}
+// 每种楼的霓虹颜色（NIGHT.NEON 的序号）
+const HUE={barber:1,burger:5,cafe:0,bank:2,police:1,hotel:2,market:4,court:1,tower:3,donut:0,icecream:4,ramen:5,florist:4,pet:2,gas:5,fire:5,hospital:1,school:2,cinema:3,pool:1,apartment:0,site:2,ferris:0};
+for(const k in KIND)KIND[k].hue=HUE[k]??2;
 for(const k in KIND){const K=KIND[k];const vs=k==='car'?['#ff6a4d','#38a9e8','#9b6bf0','#ffc933']:k==='tower'?['#8b96c9','#e58f7b','#6fb7a8']:[undefined];
-  const build=(lite,cut,c)=>{const m=new Model(K.sit,lite,cut);K.make(m,c);enlarge(m,K.grow);return Object.assign(m.geo(),{spin:m.spin})};
+  const build=(lite,cut,c)=>{const m=new Model(K.sit,lite,cut);m.hue=K.hue;K.make(m,c);if(K.from&&k!=='bigseed')flood(m);K.signs=m.signs;enlarge(m,K.grow);return Object.assign(m.geo(),{spin:m.spin})};
   K.lite=vs.map(c=>build(1,1,c));K.geos=vs.map(c=>build(0,1,c));K.cols=vs.map(c=>c||K.c);
   const made={};K.bent=(cut,v)=>cut===1?K.geos[v]:made[cut+'-'+v]||=build(0,cut,vs[v]); // 弯到轮圈上用的：圈数越高每栋占的弧越短，用切得更粗的也一样圆；第一次用到才做
   // tall、wide：模型的高和水平半径（含风叶），判断在不在画面里用
@@ -203,10 +213,10 @@ R3.outputEncoding=T3.sRGBEncoding;R3.shadowMap.enabled=true;R3.shadowMap.type=T3
 let ratio=Math.min(2,devicePixelRatio);R3.setPixelRatio(ratio);
 const scene=new T3.Scene();scene.background=new T3.Color('#a9a399');
 const cam=new T3.OrthographicCamera(-1,1,1,-1,1,900);
-scene.add(new T3.HemisphereLight('#ffffff','#b9b4d8',.62));
+const hemi=new T3.HemisphereLight('#ffffff','#b9b4d8',.62);scene.add(hemi);
 const sun=new T3.DirectionalLight('#fff4dc',.72);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0015;scene.add(sun,sun.target);
 const mat=new T3.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:0,specular:0,side:T3.DoubleSide});
-const ghost=mat.clone();ghost.transparent=true;ghost.opacity=.28;
+NIGHT.light(mat);const ghost=NIGHT.light(mat.clone());ghost.transparent=true;ghost.opacity=.28;
 const mesh=(g,m=mat)=>{const o=new T3.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o};
 
 /* 批量渲染：同一种楼不管多少栋，只占一次绘制 */
@@ -261,8 +271,8 @@ function addCell(i,j){
   cells.set(cell,{i,j,type,park:park?1:0});
   t[0].forEach(([k,x])=>p(k,x,2.5));t[1].forEach(([k,x])=>p(k,x,-3.1));
   if(park)for(let q=0;q<4;q++)p('tree',-7.5+q*1.7,-4.6+(q%2)*2);
-  if(big){p('tree',-5+rnd()*3,CURB);p('tree',4+rnd()*3,CURB)}
-  else{for(let q=0;q<6;q++)small(['tree','bench','seed','tree','cone'],-7.9+q*3+rnd()*.8,CURB);
+  if(big){p('lamp',-6+rnd()*2,CURB);p('tree',4+rnd()*3,CURB)}
+  else{for(let q=0;q<6;q++)small(q===1||q===4?['lamp']:['tree','bench','seed','tree','cone'],-7.9+q*3+rnd()*.8,CURB); // 每个街区两盏路灯
     for(let q=0;q<4;q++)small(['tree','seed','bench'],-6.2+q*3.9+rnd()*.7,-CURB);p('cone',-9.6,rnd()*8-4)}
   p('tree',rnd()<.5?8.2:-8.2,-CURB);
   if(rnd()<.8){const d=rnd()<.5?1:-1;p('car',rnd()*16-8,9.5+d*1.6,{vx:d*(1.6+rnd()),ry:d<0?Math.PI:0})}
@@ -287,18 +297,32 @@ function inView(x,z,rad,y0,y1){
   const u=x*EYE.c-z*EYE.s-EYE.x,v=(x*EYE.s+z*EYE.c)*EYE.sp-EYE.y; // v 朝屏幕下方
   const su=y1*SHADE[0],sv=y1*SHADE[1]; // 影子最远落在哪
   return u+rad+Math.max(0,su)>-EYE.w&&u-rad+Math.min(0,su)<EYE.w&&v+rad-y0*EYE.cp+Math.max(0,sv)>-EYE.h&&v-rad-y1*EYE.cp+Math.min(0,sv)<EYE.h}
-const SUN=[-26,48,20],SHADE=[(-SUN[0]*Math.cos(YAW)+SUN[2]*Math.sin(YAW))/SUN[1],(-SUN[0]*Math.sin(YAW)-SUN[2]*Math.cos(YAW))/SUN[1]*Math.sin(PITCH0*Math.PI/180)];
+const SUN=[-26,48,20],shade=()=>[(-SUN[0]*Math.cos(YAW)+SUN[2]*Math.sin(YAW))/SUN[1],(-SUN[0]*Math.sin(YAW)-SUN[2]*Math.cos(YAW))/SUN[1]*Math.sin(PITCH0*Math.PI/180)];let SHADE=shade(); // 太阳会动，影子方向跟着变
+/* 夜里地上的光斑和招牌的光晕 */
+const glow=NIGHT.glows(scene,900),WARM=new T3.Color('#ffb765');let dark=0,hour=0; // dark：0 是白天，1 是深夜；hour：一天里的时刻，0 到 1
+for(const k in KIND){const K=KIND[k];K.tint=k==='lamp'||k==='car'?WARM:NIGHT.tint[K.hue];K.halos=(K.signs||[]).map(([x,y,z,w])=>[x,y,z,w+1.6])}
+function shine(it){
+  const K=it.K,x=it.x,z=it.z;
+  if(it.k==='lamp'){glow.pool(x,z,6.5,6.5,WARM,.42*dark);glow.halo(x,2.7,z,2.2,2.2,WARM,.5*dark,cam,camDir);return}
+  if(it.k==='car'){const s=Math.cos(it.ry);glow.pool(x+s*3.4,z,5,2.6,WARM,.5*dark);return}
+  if(K.need<2||it.k==='bigseed')return;const beat=NIGHT.U.beat.value,k=dark*(.9+.1*Math.sin(beat*1.3+x))*(it.ghost?.4:1);
+  glow.pool(x,z+K.d/2+1.2,K.w*1.5,K.from?9:6.5,K.tint,(K.from?.24:.4)*k);glow.pool(x+K.w/2+.8,z,5,K.d*1.5,K.tint,.26*k);
+  for(const[a,b,c,w]of K.halos)glow.halo(x+a,b,z+c,w,2.4,K.tint,.3*k,cam,camDir)}
+// 换到一天里的某个时刻
+function daylight(){dark=NIGHT.sky(hour,hemi,sun,SUN);SHADE=shade();if(!NIGHT.calm)NIGHT.U.beat.value=clock}
 function cullWheels(){for(const w of wheels){if(w.host)continue;const R=RAD[4]*w.g*1.5+w.W*w.g+(w.anim.length?20:2),on=w===eye()||inView(w.x,w.z,R,0,w.y+w.air+R);
   w.lean.visible=on;if(on&&!w.seen){w.seen=true;w.curl(0)}w.seen=on}} // 画面外的滚轮不算卷曲动画，回到画面里时补上
 function drawCity(){
   lens();cullWheels();
   for(const c of cells.values())if(inView(c.i*PX+3,c.j*PZ+3,16,0,0))GROUND[c.park].add(M4.makeTranslation(c.i*PX,0,c.j*PZ));GROUND.forEach(p=>p.flush());
-  for(const it of items){if(!inView(it.x,it.z,it.K.wide+.5,0,it.K.tall+.5))continue;it.K.pool[it.v][it.ghost?1:0].add(pose(it));if(it.K.sails)it.K.sailPool[it.ghost?1:0].add(M4.multiply(R4.makeRotationZ(sailTurn(it.K)).setPosition(...it.K.hub)))}
+  for(const it of items){if(!inView(it.x,it.z,it.K.wide+.5,0,it.K.tall+.5))continue;it.K.pool[it.v][it.ghost?1:0].add(pose(it));if(it.K.sails)it.K.sailPool[it.ghost?1:0].add(M4.multiply(R4.makeRotationZ(sailTurn(it.K)).setPosition(...it.K.hub)));if(dark>0)shine(it)}
+  if(dark>0)for(const w of wheels)if(!w.host&&w.lean.visible)glow.pool(w.x,w.z,w.r*3.4,w.r*3.4,WARM,.2*dark);
+  glow.flush();
   for(const k in KIND)for(const p of KIND[k].sailPool?[...KIND[k].pool,KIND[k].sailPool]:KIND[k].pool){p[0].flush();p[1].flush()}
 }
 
 /* ---------- 仓鼠：真实体型，削成平面 ---------- */
-const blurMat=mat.clone();blurMat.transparent=true;blurMat.opacity=.4;blurMat.depthWrite=false;
+const blurMat=NIGHT.light(mat.clone());blurMat.transparent=true;blurMat.opacity=.4;blurMat.depthWrite=false;
 function hamster([O,D]=['#e79a4c','#b86d35']){
   const g=new T3.Group(),m=new Model(),W='#fff1da',P='#f7a7a5';
   // [前后位置, 中心高, 半高, 半宽]
@@ -541,9 +565,10 @@ const me=new Wheel({name:'你',voice:1,c:'#ff6a4d',c2:'#ffe3a3'});
 const rivals=[new Wheel({bot:1,name:'芝麻',voice:.8,c:'#3d8bff',c2:'#cfe3ff',fur:['#8d90a3','#5c5f73']}),new Wheel({bot:1,name:'奶糖',voice:1.4,c:'#ff7fb0',c2:'#ffd9e8',fur:['#f7e8d2','#d9bd97']}),new Wheel({bot:1,name:'布丁',voice:1.15,c:'#35b87a',c2:'#d3f5cf',fur:['#a8653f','#6d3d28']})];
 const wheels=[me,...rivals];
 /* 两个模式：play 是普通模式（倾斜、对手），run 是运动模式（步频、面朝方向、没有对手） */
-let mode='play';const jogging=()=>mode==='run'&&legs.on;
+let DAWN=0;let mode='play';const jogging=()=>mode==='run'&&legs.on;
 let auto=0,paused=true,opening=false;
 function reset(n=1){
+  hour=DAWN; // 每一局都从早上开始
   for(const w of[me,...rivals])if(w.host){w.host=null;scene.add(w.rig);w.rig.scale.set(1,1,1)}
   me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset()}me.going=false;me.face=null;me.st={kinds:{},homes:0,vmax:0,moved:false,crush:0,fly:0,time:0,top:n,best0:best};items=[];cells.clear();bag=[];salt=Math.floor(Math.random()*1e9);seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
   wheels.slice(1).forEach((w,i)=>w.build(n<3?1:Math.max(1,n+[-2,0,1][i]),-10+[26,-24,8][i]*me.g,9.5+[-PZ,PZ,2*PZ][i]*Math.ceil(me.g)));
@@ -604,6 +629,7 @@ function shoot(keys){
   const N=264,set=new T3.Scene(),lens=new T3.OrthographicCamera(-1,1,1,-1,1,400),lamp=new T3.DirectionalLight('#fff4dc',.72),p=32*Math.PI/180,to=new T3.Vector3(Math.sin(YAW+.12)*Math.cos(p),Math.sin(p),Math.cos(YAW+.12)*Math.cos(p));
   lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.bias=-.0015;Object.assign(lamp.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:160});lamp.position.set(-26,48,30);set.add(new T3.HemisphereLight('#ffffff','#b9b4d8',.62),lamp);
   const floor=new T3.Mesh(new T3.PlaneGeometry(200,200),new T3.MeshLambertMaterial());floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;set.add(floor);
+  NIGHT.U.night.value=0; // 图鉴里都是白天的样子
   R3.setPixelRatio(1);R3.setSize(N,N,false);
   for(const k of keys){const K=KIND[k],g=K.geos[0].clone(),o=mesh(g),c=col(K.from?'#d9c8f5':'#cdeaf7');g.computeBoundingBox();const b=g.boundingBox;set.background=c;floor.material.color.copy(c);set.add(o);
     lens.position.copy(to).multiplyScalar(200);lens.lookAt(0,0,0);lens.updateMatrixWorld();const v=new T3.Vector3(),lo=[1e9,1e9],hi=[-1e9,-1e9],P=g.attributes.position;
@@ -804,8 +830,10 @@ function step(dt){
   const S=me.st;if(S.moved||=Math.abs(me.v)>.5)S.time+=dt;
   for(const it of items){it.x+=it.vx*dt;it.s=1;it.shake=Math.max(0,it.shake-dt*2);it.rz=it.shake?Math.sin(it.shake*25)*.03*it.shake:0}
   for(const w of wheels)if(!w.host)w.step(dt);for(const w of wheels)if(w.host)w.step(dt);
+  hour=(hour+dt/NIGHT.DAY)%1;
   fight();herd();stream();fx(dt);view(dt);rollSound();speedo(dt);countdown();if(timed&&S.time>=LIMIT)endGame()}
 function view(dt){
+  daylight();
   const E=eye(),R=E.r,as=innerWidth/innerHeight,base=(3.6+RAD[E.lv-1]*Math.pow(E.g,.94)*2.35)*(1+.3*E.rush);view.zoom=view.zoom?view.zoom+(base-view.zoom)*Math.min(1,dt*2):base;
   const H=view.zoom*Math.max(1,.8/as);cam.left=-H*as;cam.right=H*as;cam.top=H;cam.bottom=-H;
   const p=pitch*Math.PI/180;camDir.set(Math.sin(YAW)*Math.cos(p),Math.sin(p),Math.cos(YAW)*Math.cos(p));
@@ -825,18 +853,18 @@ function frame(t){if(stop)return;const raw=t-last,dt=clamp(raw/1000||.016,.001,.
   if(fpsBox){fpsN++;fpsT+=raw;if(fpsT>=1000){fpsBox.textContent=`${Math.round(fpsN*1000/fpsT)} 帧，清晰度 ${ratio.toFixed(2)}`;fpsN=fpsT=0}}
   if(!paused){step(dt);draw()}else if(dirty>0){dirty--;view(0);draw()}
   requestAnimationFrame(frame)}
-// 测试链接：网址后面加 #ring10 就从第 10 圈开始，并在左下角显示帧数
-const T=/^#ring(\d{1,2})$/.exec(location.hash);let fpsBox=null,fpsN=0,fpsT=0;
+// 测试链接：网址后面加 #ring10 就从第 10 圈开始，并在左下角显示帧数；加 #night 或 #ring10-night 就从晚上开始
+const T=/^#ring(\d{1,2})/.exec(location.hash);if(/night/.test(location.hash))DAWN=.52;let fpsBox=null,fpsN=0,fpsT=0;
 if(T){fpsBox=document.body.appendChild(document.createElement('div'));fpsBox.className='card';fpsBox.style.cssText='position:fixed;left:12px;bottom:140px;padding:6px 12px;font-size:15px;pointer-events:none'}
 reset(T?clamp(+T[1],1,40):1);showBest();howTo();if(/[?&]mode=run\b/.test(location.search))setMode('run');if(document.fonts)document.fonts.ready.then(()=>dirty=2);requestAnimationFrame(frame);
 /* 自动更新：手机浏览器会缓存旧页面。打开时问一下服务器，有新版本就在开始界面上刷新一次；每个新版本最多刷新一次，不会反复刷新 */
 (async()=>{try{
   const r=await fetch(location.pathname,{cache:'no-cache'}),now=Date.parse(r.headers.get('last-modified')),mine=Date.parse(document.lastModified);
   if(!r.ok||!(now>mine+1000)||sessionStorage.getItem('updated')===String(now))return;
-  await r.text();await Promise.all(['cadence.js','facing.js','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
+  await r.text();await Promise.all(['cadence.js','facing.js','night.js','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
   if(paused&&!opening&&!over&&$('book').hidden){sessionStorage.setItem('updated',now);location.reload()}
 }catch(e){}})();
-window.game={me,open,endGame,again,onShake,legs,setMode,get timed(){return timed},get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
+window.game={me,get hour(){return hour},set hour(v){hour=v},view,open,endGame,again,onShake,legs,setMode,get timed(){return timed},get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
 }
 </script>
 </body>

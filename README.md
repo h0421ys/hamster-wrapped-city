@@ -6,6 +6,8 @@ Works on phones and computers. No install needed.
 
 Famous landmarks (the Eiffel Tower, Big Ben, the Taj Mahal and more, in `landmarks.js`) each fill a whole block. They only roll up once your wheel has enough rings.
 
+A full day lasts three minutes: day, sunset, a neon-lit night, then dawn (`night.js`). Add `#night` to the URL to start at night.
+
 ## Controls
 
 | Device | How to play |
