@@ -235,18 +235,19 @@ const mod3=n=>((n%3)+3)%3;
 const BIG=1.3; // 滚轮大过这个倍数后，树和车只会被碾碎，不再占轮圈
 function put(k,x,z,o={}){const K=KIND[k];items.push({k,K,v:Math.floor(rnd()*K.geos.length),x,z,ry:o.ry||0,rz:0,s:1,hw:K.w/2,hd:K.d/2,vx:o.vx||0,shake:0,ghost:false,cell:o.vx?null:o.cell})}
 function addCell(i,j){
-  const cell=i+','+j,cx=i*PX,cz=j*PZ,near=[[-1,0],[1,0],[0,-1],[0,1]].map(([a,b])=>cells.get((i+a)+','+(j+b))?.type),p=(k,x,z,o={})=>put(k,cx+x,cz+z,{cell,...o}),pick=a=>a[Math.floor(rnd()*a.length)],big=me.g>BIG;
+  const cell=i+','+j,cx=i*PX,cz=j*PZ,near=[[-1,0],[1,0],[0,-1],[0,1]].map(([a,b])=>cells.get((i+a)+','+(j+b))?.type),p=(k,x,z,o={})=>put(k,cx+x,cz+z,{cell,...o}),pick=a=>a[Math.floor(rnd()*a.length)],big=me.g>BIG,CURB=6.05, // 人行道中线：小东西都摆在人行道上，不占马路
+    small=(a,x,z)=>{const k=pick(a);p(k,x,z,{ry:k==='bench'&&z>0?Math.PI:0})}; // 长椅面朝街区里面
   let type;do type=Math.floor(rnd()*BLOCKS.length);while(near.includes(type)); // 不和隔壁街区重样
   const t=BLOCKS[type],park=t[2];
   if(famous(i,j)){cells.set(cell,{i,j,park:2});if(!bag.length)bag=FAME.filter(k=>!KIND[k].rare||me.n>=KIND[k].from-1).sort(()=>rnd()-.5);const k=bag.pop();p(k,0,0); // rare 的快卷得动了才会出现
-    if(KIND[k].w<14)for(const x of[-7.4,7.4])for(const z of[-4.4,4.4])p('tree',x,z);if(!big)for(const x of[-5,-1.6,1.6,5])p(pick(['bench','seed','cone']),x,7.1);return}
+    if(KIND[k].w<14)for(const x of[-7.4,7.4])for(const z of[-4.4,4.4])p('tree',x,z);if(!big&&KIND[k].d<12)for(const x of[-5,-1.6,1.6,5])small(['bench','seed','cone'],x,CURB);return}
   cells.set(cell,{i,j,type,park:park?1:0});
   t[0].forEach(([k,x])=>p(k,x,2.5));t[1].forEach(([k,x])=>p(k,x,-3.1));
-  if(park)for(let q=0;q<5;q++)p('tree',-7.5+q*1.7,-4.6+(q%2)*2);
-  if(big){p('tree',-5+rnd()*3,7.1);p('tree',4+rnd()*3,7.1)}
-  else{for(let q=0;q<5;q++)p(pick(['tree','bench','seed','tree','cone']),-7.4+q*3.6+rnd(),7+rnd()*.4);
-    for(let q=0;q<3;q++)p(pick(['tree','seed','bench']),-6+q*5.4+rnd(),-7.1);p('cone',-9.6,rnd()*8-4)}
-  p('tree',9.4,rnd()*8-4);
+  if(park)for(let q=0;q<4;q++)p('tree',-7.5+q*1.7,-4.6+(q%2)*2);
+  if(big){p('tree',-5+rnd()*3,CURB);p('tree',4+rnd()*3,CURB)}
+  else{for(let q=0;q<6;q++)small(['tree','bench','seed','tree','cone'],-7.9+q*3+rnd()*.8,CURB);
+    for(let q=0;q<4;q++)small(['tree','seed','bench'],-6.2+q*3.9+rnd()*.7,-CURB);p('cone',-9.6,rnd()*8-4)}
+  p('tree',rnd()<.5?8.2:-8.2,-CURB);
   if(rnd()<.8){const d=rnd()<.5?1:-1;p('car',rnd()*16-8,9.5+d*1.6,{vx:d*(1.6+rnd()),ry:d<0?Math.PI:0})}
 }
 const eye=()=>me.host||me; // 镜头跟谁：被粘住时跟着碾你的那只
@@ -421,7 +422,7 @@ class Wheel{
     for(let i=items.length-1;i>=0;i--){const it=items[i],dx=it.x-this.x,dz=it.z-this.z;if(dx>far||dx<-far||dz>far||dz<-far)continue;
       const cx=clamp(this.x,it.x-it.hw,it.x+it.hw)-this.x,cz=clamp(this.z,it.z-it.hd,it.z+it.hd)-this.z,al=cx*fx+cz*fz,ac=-cx*fz+cz*fx,ok=can(this,it.K);
       if(this===me&&ok&&Math.hypot(cx,cz)<R+2.5)it.s=1+Math.sin(clock*14)*.04;
-      if(Math.abs(al)>R*.72||Math.abs(ac)>W/2+.15)continue;
+      if(Math.abs(al)>R*.72||Math.abs(ac)>W/2+(ok?.15:-.2))continue; // 沿着人行道滚，擦到墙边不算撞楼
       if(ok){
         const crush=it.K.need===1&&this.g>BIG||this.bot&&this.n>me.n+3;
         if(crush){items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],3,1);if(this===me)snd('crunch');continue}
@@ -527,7 +528,7 @@ function reset(n=1){
   for(const w of[me,...rivals])if(w.host){w.host=null;scene.add(w.rig);w.rig.scale.set(1,1,1)}
   me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset()}me.going=false;me.face=null;me.st={kinds:{},homes:0,vmax:0,moved:false,crush:0,fly:0,time:0,top:n,best0:best};items=[];cells.clear();bag=[];salt=Math.floor(Math.random()*1e9);seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
   wheels.slice(1).forEach((w,i)=>w.build(n<3?1:Math.max(1,n+[-2,0,1][i]),-10+[26,-24,8][i]*me.g,9.5+[-PZ,PZ,2*PZ][i]*Math.ceil(me.g)));
-  stream(true);if(n===1){put('seed',-3,9.5);put('cone',1,9.7);put('tree',5,9.3);put('seed',9,9.5)}
+  stream(true);if(n===1){put('seed',-3,9.5);put('cone',1,9.7);put('seed',5,9.3);put('cone',9,9.5)}
   if(paused)dirty=3;tip('');$('toast').style.opacity=0;hud();kmh=0;countdown()}
 
 /* ---------- 开始、新手提示、最高纪录 ---------- */
