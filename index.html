@@ -105,7 +105,8 @@ addEventListener('error',()=>{if(window.game)return;const g=document.getElementB
 <script src="three.min.js"></script>
 <script src="cadence.js"></script>
 <script src="facing.js"></script>
-<script src="night.js"></script>
+<script src="season.js"></script>
+<script src="night.js?v=2"></script>
 <script src="landmarks.js"></script>
 <script src="buildings.js"></script>
 <script>
@@ -120,8 +121,10 @@ class Model{
   constructor(sit,lite,cut=1){this.p=[];this.c=[];this.e=[];this.glow=null;this.parts=0;this.signs=[];this.sit=sit;this.lite=lite;this.cut=cut} // cut：每一段切多长，越大越省
   // 夜里会亮的面：lit(亮度, 霓虹色号) 之后加的零件都发光，lit() 恢复自动（按 NIGHT.GLOW 里的颜色判断）
   lit(g,hue=-1){this.glow=g===undefined?null:[g,hue];return this}
+  // 跟着季节变的面：tag('leaf', 编号) 之后加的零件带标记，tag() 结束，见 season.js
+  tag(k,id=0){this.mark=k?[SEASON.TAG[k],id]:null;return this}
   add(g,color,fn){
-    const id=(++this.parts*.618034)%1,[e,hue]=this.glow||[this.sit?0:NIGHT.GLOW[color]||0,-1];if(e)this.e.push([this.p.length/3,(g.index?g.index:g.attributes.position).count,e,hue+2,id]);
+    const id=(++this.parts*.618034)%1,[e,hue]=this.glow||[this.sit?0:NIGHT.GLOW[color]||0,-1];if(e||this.mark)this.e.push([this.p.length/3,(g.index?g.index:g.attributes.position).count,...(this.mark?[0,...this.mark]:[e,hue+2,id])]);
     g=g.index?g.toNonIndexed():g; const a=g.attributes.position,k=col(color),v=new T3.Vector3();
     for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);fn&&fn(v);this.p.push(v.x,v.y,v.z);this.c.push(k.r,k.g,k.b)}
     return this}
@@ -163,7 +166,7 @@ const KIND={
  cone:{n:'路锥',w:.8,h:1,d:.8,need:1,len:1.1,c:'#ff7b3d',make:m=>m.box(0,0,0,.8,.12,.8,'#ff7b3d').cyl(0,.12,0,.3,.2,.35,'#ff7b3d').cyl(0,.47,0,.2,.13,.2,'#fff').cyl(0,.67,0,.13,.05,.3,'#ff7b3d')},
  seed:{n:'瓜子',w:1,h:1.6,d:.56,need:1,len:1.4,c:'#4b4657',float:[.42,.12,1.9],make:m=>husk(m)},
  bench:{n:'长椅',w:1.7,h:.9,d:.8,need:1,len:1.5,sit:1,c:'#f3b63a',make:m=>m.box(0,.36,.05,1.7,.12,.6,'#f3b63a').box(0,.5,-.28,1.7,.4,.1,'#f3b63a').box(-.6,0,.05,.12,.36,.5,'#4a4f60').box(.6,0,.05,.12,.36,.5,'#4a4f60')},
- tree:{n:'树',w:1.3,h:2.1,d:1.3,need:1,len:1.6,c:'#8fc42e',make:m=>m.box(0,0,0,.32,.6,.32,'#7a4b3a').box(0,.55,0,1.2,.8,1.2,'#8fc42e').box(0,1.35,0,.85,.6,.85,'#a4d63c')},
+ tree:{n:'树',w:1.3,h:2.1,d:1.3,need:1,len:1.6,c:'#8fc42e',make:(m,v=0)=>m.box(0,0,0,.32,.6,.32,'#7a4b3a').tag('leaf',v).box(0,.55,0,1.2,.8,1.2,'#8fc42e').tag('leaf2',v).box(0,1.35,0,.85,.6,.85,'#a4d63c').tag()},
  lamp:{n:'路灯',w:.9,h:3,d:.9,need:1,len:1.6,c:'#ffd98a',make:m=>m.box(0,0,0,.5,.25,.5,'#4a4f60').box(0,.25,0,.16,2.1,.16,'#5b6078').box(0,2.3,0,.46,.1,.46,'#4a4f60').lit(1).box(0,2.4,0,.4,.45,.4,'#ffe2a0').lit().box(0,2.85,0,.56,.12,.56,'#4a4f60')},
  car:{n:'汽车',w:2.6,h:1.4,d:1.3,need:1,len:2,sit:1,c:'#ff6a4d',make:(m,c='#ff6a4d')=>{m.box(0,.25,0,2.6,.5,1.3,c).box(-.15,.75,0,1.4,.5,1.1,'#fbfdff').box(-.15,.82,0,1.15,.32,1.14,glass).box(-.15,.82,0,1.44,.32,.85,glass).lit(1).box(1.28,.42,.4,.08,.16,.22,'#ffe9a0').box(1.28,.42,-.4,.08,.16,.22,'#ffe9a0').lit();
    for(const x of[-.8,.8])for(const z of[-.6,.6])m.box(x,0,z,.5,.5,.22,'#23263a')}},
@@ -197,9 +200,9 @@ function flood(m){const lit=m.e.slice().sort((a,b)=>a[0]-b[0]);let at=0;for(cons
 // 每种楼的霓虹颜色（NIGHT.NEON 的序号）
 const HUE={barber:1,burger:5,cafe:0,bank:2,police:1,hotel:2,market:4,court:1,tower:3,donut:0,icecream:4,ramen:5,florist:4,pet:2,gas:5,fire:5,hospital:1,school:2,cinema:3,pool:1,apartment:0,site:2,ferris:0};
 for(const k in KIND)KIND[k].hue=HUE[k]??2;
-for(const k in KIND){const K=KIND[k];const vs=k==='car'?['#ff6a4d','#38a9e8','#9b6bf0','#ffc933']:k==='tower'?['#8b96c9','#e58f7b','#6fb7a8']:[undefined];
+for(const k in KIND){const K=KIND[k];const vs=k==='car'?['#ff6a4d','#38a9e8','#9b6bf0','#ffc933']:k==='tower'?['#8b96c9','#e58f7b','#6fb7a8']:k==='tree'?[0,1,2]:[undefined]; // 树有三种，叶子颜色跟着季节变
   const build=(lite,cut,c)=>{const m=new Model(K.sit,lite,cut);m.hue=K.hue;K.make(m,c);if(K.from&&k!=='bigseed')flood(m);K.signs=m.signs;enlarge(m,K.grow);return Object.assign(m.geo(),{spin:m.spin})};
-  K.lite=vs.map(c=>build(1,1,c));K.geos=vs.map(c=>build(0,1,c));K.cols=vs.map(c=>c||K.c);
+  K.lite=vs.map(c=>build(1,1,c));K.geos=vs.map(c=>build(0,1,c));K.cols=vs.map(c=>typeof c==='string'?c:K.c);
   const made={};K.bent=(cut,v)=>cut===1?K.geos[v]:made[cut+'-'+v]||=build(0,cut,vs[v]); // 弯到轮圈上用的：圈数越高每栋占的弧越短，用切得更粗的也一样圆；第一次用到才做
   // tall、wide：模型的高和水平半径（含风叶），判断在不在画面里用
   const B=K.lite.map(g=>g.boundingBox),far=b=>Math.max(-b.min.x,b.max.x,-b.min.z,b.max.z);K.tall=Math.max(...B.map(b=>b.max.y))+(K.float?K.float[0]+K.float[1]:0);K.wide=Math.max(...B.map(far))*1.42;
@@ -231,7 +234,11 @@ for(const k in KIND){const K=KIND[k];K.pool=K.lite.map(g=>[new Pool(g,mat,K.need
 /* ---------- 无限地图：滚到哪里生成到哪里，离远的删掉 ---------- */
 const PX=24,PZ=19;
 const GROUND=['#d8cfc0','#b8e56c','#f3dfae'].map(floor=>{const g=new Model(),flat=(x,z,w,d,y,c)=>g.add(new T3.BoxGeometry(w,.4,d),c,v=>{v.x+=x;v.y+=y-.2;v.z+=z});
- flat(3,3,PX,PZ,0,'#4d5266');flat(0,0,18,13,.05,'#e6dfd2');flat(0,0,16.4,10.6,.07,floor);
+ g.tag('road');flat(3,3,PX,PZ,0,'#4d5266');g.tag();flat(0,0,18,13,.05,'#e6dfd2');if(floor==='#b8e56c')g.tag('grass');flat(0,0,16.4,10.6,.07,floor);
+ // 落花、落叶：多数在人行道上，少数在街区里和路边；只有春天和秋天露出来
+ for(let q=0;q<64;q++){const side=q%4,far=q%8<2,u=rnd()*2-1,v=rnd(),x=far?u*8:side<2?u*8.8:(side===2?-1:1)*(8.3+v*1.1),z=far?(v*2-1)*5:side<2?(side?-1:1)*(5.45+v*1.4):u*6.3,a=rnd()*3,w=.12+rnd()*.13,c=Math.cos(a)*w,s=Math.sin(a)*w;
+  g.tag('litter',rnd());g.add(new T3.PlaneGeometry(2,1.3),'#ffffff',p=>p.set(x+p.x*c-p.y*s,.095,z-p.x*s-p.y*c))}
+ g.tag('road');
  for(let q=-2;q<=2;q++)flat(q*4,9.5,1.7,.22,.012,'#8f95ab');for(let q=-1;q<=1;q++)flat(12,q*4,.22,1.7,.012,'#8f95ab');
  for(let q=-2;q<=2;q++)flat(12+q,5.6,.55,1.5,.014,'#eef0f6');return new Pool(g.geo(),mat,400,false)});
 const BLOCKS=[[[['barber',-6.4],['burger',-1.4],['cafe',4.6]],[['market',-4],['police',4.6]]],
@@ -308,8 +315,16 @@ function shine(it){
   if(K.need<2||it.k==='bigseed')return;const beat=NIGHT.U.beat.value,k=dark*(.9+.1*Math.sin(beat*1.3+x))*(it.ghost?.4:1);
   glow.pool(x,z+K.d/2+1.2,K.w*1.5,K.from?9:6.5,K.tint,(K.from?.24:.4)*k);glow.pool(x+K.w/2+.8,z,5,K.d*1.5,K.tint,.26*k);
   for(const[a,b,c,w]of K.halos)glow.halo(x+a,b,z+c,w,2.4,K.tint,.3*k,cam,camDir)}
-// 换到一天里的某个时刻
-function daylight(){dark=NIGHT.sky(hour,hemi,sun,SUN);SHADE=shade();if(!NIGHT.calm)NIGHT.U.beat.value=clock}
+/* 季节：year 是从春天算起过了几季，first 是这一局从哪一季开始 */
+let year=0,first=0;const drift=SEASON.falling(scene,NIGHT.calm),seen={};
+// 换到一天里的某个时刻、一年里的某个季节
+function daylight(){
+  dark=NIGHT.sky(hour,hemi,sun,SUN);SHADE=shade();if(!NIGHT.calm)NIGHT.U.beat.value=clock;
+  const S=SEASON.set(year,first),d=1-.7*dark;sun.intensity*=1+(S.k-1)*d;hemi.intensity*=S.sky;['r','g','b'].forEach((c,i)=>sun.color[c]*=1+(S.sun[i]-1)*d);KIND.tree.cols=S.leaf;return S}
+// 飘落物跟着镜头反方向挪，看起来是飘在街道上空的
+function weather(S){
+  SEASON.U.up.value.set(0,1,0).transformDirection(cam.matrixWorldInverse);const c=Math.cos(YAW),s=Math.sin(YAW),p=pitch*Math.PI/180,x=view.x,z=view.z,dx=seen.x===undefined?0:x-seen.x,dz=seen.x===undefined?0:z-seen.z;seen.x=x;seen.z=z;
+  drift(S,clock,dark,(dx*c-dz*s)/cam.right,-(dx*s+dz*c)*Math.sin(p)/cam.top,cam.right/cam.top)}
 function cullWheels(){for(const w of wheels){if(w.host)continue;const R=RAD[4]*w.g*1.5+w.W*w.g+(w.anim.length?20:2),on=w===eye()||inView(w.x,w.z,R,0,w.y+w.air+R);
   w.lean.visible=on;if(on&&!w.seen){w.seen=true;w.curl(0)}w.seen=on}} // 画面外的滚轮不算卷曲动画，回到画面里时补上
 function drawCity(){
@@ -565,10 +580,10 @@ const me=new Wheel({name:'你',voice:1,c:'#ff6a4d',c2:'#ffe3a3'});
 const rivals=[new Wheel({bot:1,name:'芝麻',voice:.8,c:'#3d8bff',c2:'#cfe3ff',fur:['#8d90a3','#5c5f73']}),new Wheel({bot:1,name:'奶糖',voice:1.4,c:'#ff7fb0',c2:'#ffd9e8',fur:['#f7e8d2','#d9bd97']}),new Wheel({bot:1,name:'布丁',voice:1.15,c:'#35b87a',c2:'#d3f5cf',fur:['#a8653f','#6d3d28']})];
 const wheels=[me,...rivals];
 /* 两个模式：play 是普通模式（倾斜、对手），run 是运动模式（步频、面朝方向、没有对手） */
-let DAWN=0;let mode='play';const jogging=()=>mode==='run'&&legs.on;
+let DAWN=0,SPRING=-1;let mode='play';const jogging=()=>mode==='run'&&legs.on;
 let auto=0,paused=true,opening=false;
 function reset(n=1){
-  hour=DAWN; // 每一局都从早上开始
+  hour=DAWN;year=first=SPRING<0?Math.floor(Math.random()*4):SPRING;seen.x=undefined; // 每一局都从早上开始，季节随机
   for(const w of[me,...rivals])if(w.host){w.host=null;scene.add(w.rig);w.rig.scale.set(1,1,1)}
   me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset()}me.going=false;me.face=null;me.st={kinds:{},homes:0,vmax:0,moved:false,crush:0,fly:0,time:0,top:n,best0:best};items=[];cells.clear();bag=[];salt=Math.floor(Math.random()*1e9);seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
   wheels.slice(1).forEach((w,i)=>w.build(n<3?1:Math.max(1,n+[-2,0,1][i]),-10+[26,-24,8][i]*me.g,9.5+[-PZ,PZ,2*PZ][i]*Math.ceil(me.g)));
@@ -629,7 +644,7 @@ function shoot(keys){
   const N=264,set=new T3.Scene(),lens=new T3.OrthographicCamera(-1,1,1,-1,1,400),lamp=new T3.DirectionalLight('#fff4dc',.72),p=32*Math.PI/180,to=new T3.Vector3(Math.sin(YAW+.12)*Math.cos(p),Math.sin(p),Math.cos(YAW+.12)*Math.cos(p));
   lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.bias=-.0015;Object.assign(lamp.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:160});lamp.position.set(-26,48,30);set.add(new T3.HemisphereLight('#ffffff','#b9b4d8',.62),lamp);
   const floor=new T3.Mesh(new T3.PlaneGeometry(200,200),new T3.MeshLambertMaterial());floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;set.add(floor);
-  NIGHT.U.night.value=0; // 图鉴里都是白天的样子
+  NIGHT.U.night.value=SEASON.U.snow.value=0; // 图鉴里都是白天、没有积雪的样子
   R3.setPixelRatio(1);R3.setSize(N,N,false);
   for(const k of keys){const K=KIND[k],g=K.geos[0].clone(),o=mesh(g),c=col(K.from?'#d9c8f5':'#cdeaf7');g.computeBoundingBox();const b=g.boundingBox;set.background=c;floor.material.color.copy(c);set.add(o);
     lens.position.copy(to).multiplyScalar(200);lens.lookAt(0,0,0);lens.updateMatrixWorld();const v=new T3.Vector3(),lo=[1e9,1e9],hi=[-1e9,-1e9],P=g.attributes.position;
@@ -830,15 +845,15 @@ function step(dt){
   const S=me.st;if(S.moved||=Math.abs(me.v)>.5)S.time+=dt;
   for(const it of items){it.x+=it.vx*dt;it.s=1;it.shake=Math.max(0,it.shake-dt*2);it.rz=it.shake?Math.sin(it.shake*25)*.03*it.shake:0}
   for(const w of wheels)if(!w.host)w.step(dt);for(const w of wheels)if(w.host)w.step(dt);
-  hour=(hour+dt/NIGHT.DAY)%1;
+  hour=(hour+dt/NIGHT.DAY)%1;const was=Math.floor(year);year+=dt/SEASON.LONG;if(Math.floor(year)>was)toast(`${SEASON.LIST[Math.floor(year)%4].n}来了！`);
   fight();herd();stream();fx(dt);view(dt);rollSound();speedo(dt);countdown();if(timed&&S.time>=LIMIT)endGame()}
 function view(dt){
-  daylight();
+  const S=daylight();
   const E=eye(),R=E.r,as=innerWidth/innerHeight,base=(3.6+RAD[E.lv-1]*Math.pow(E.g,.94)*2.35)*(1+.3*E.rush);view.zoom=view.zoom?view.zoom+(base-view.zoom)*Math.min(1,dt*2):base;
   const H=view.zoom*Math.max(1,.8/as);cam.left=-H*as;cam.right=H*as;cam.top=H;cam.bottom=-H;
   const p=pitch*Math.PI/180;camDir.set(Math.sin(YAW)*Math.cos(p),Math.sin(p),Math.cos(YAW)*Math.cos(p));
   const lead=Math.min(1.5*E.g*(1+2.5*E.rush),H*as*.5),tx=E.x+Math.cos(E.h)*lead,tz=E.z-Math.sin(E.h)*lead,k=Math.min(1,dt*(5+6*E.rush+Math.hypot(E.kx,E.kz)*.12));if(view.x===undefined){view.x=tx;view.z=tz;view.y=R}view.x+=(tx-view.x)*k;view.z+=(tz-view.z)*k;view.y+=(R-view.y)*k;
-  cam.position.set(view.x,view.y,view.z).addScaledVector(camDir,350);cam.lookAt(view.x,view.y,view.z);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  cam.position.set(view.x,view.y,view.z).addScaledVector(camDir,350);cam.lookAt(view.x,view.y,view.z);cam.updateProjectionMatrix();cam.updateMatrixWorld();weather(S);
   const s=H*Math.max(1.3,as*1.15),sc=sun.shadow.camera,f=Math.max(1,s/30);sun.position.set(view.x+SUN[0]*f,SUN[1]*f,view.z+SUN[2]*f);sun.target.position.set(view.x,0,view.z);
   if(Math.abs(sc.right-s)>.3){sc.left=sc.bottom=-s;sc.right=sc.top=s;sc.far=150*f;sc.updateProjectionMatrix()}
   // 挡住滚轮的楼变半透明
@@ -853,18 +868,18 @@ function frame(t){if(stop)return;const raw=t-last,dt=clamp(raw/1000||.016,.001,.
   if(fpsBox){fpsN++;fpsT+=raw;if(fpsT>=1000){fpsBox.textContent=`${Math.round(fpsN*1000/fpsT)} 帧，清晰度 ${ratio.toFixed(2)}`;fpsN=fpsT=0}}
   if(!paused){step(dt);draw()}else if(dirty>0){dirty--;view(0);draw()}
   requestAnimationFrame(frame)}
-// 测试链接：网址后面加 #ring10 就从第 10 圈开始，并在左下角显示帧数；加 #night 或 #ring10-night 就从晚上开始
-const T=/^#ring(\d{1,2})/.exec(location.hash);if(/night/.test(location.hash))DAWN=.52;let fpsBox=null,fpsN=0,fpsT=0;
+// 测试链接：网址后面加 #ring10 就从第 10 圈开始，并在左下角显示帧数；加 #night 或 #ring10-night 就从晚上开始；加 #spring、#summer、#autumn、#winter 指定季节，可以连写，如 #ring10-winter-night
+const T=/^#ring(\d{1,2})/.exec(location.hash);if(/night/.test(location.hash))DAWN=.52;SPRING=SEASON.LIST.findIndex(s=>location.hash.includes(s.id));let fpsBox=null,fpsN=0,fpsT=0;
 if(T){fpsBox=document.body.appendChild(document.createElement('div'));fpsBox.className='card';fpsBox.style.cssText='position:fixed;left:12px;bottom:140px;padding:6px 12px;font-size:15px;pointer-events:none'}
 reset(T?clamp(+T[1],1,40):1);showBest();howTo();if(/[?&]mode=run\b/.test(location.search))setMode('run');if(document.fonts)document.fonts.ready.then(()=>dirty=2);requestAnimationFrame(frame);
 /* 自动更新：手机浏览器会缓存旧页面。打开时问一下服务器，有新版本就在开始界面上刷新一次；每个新版本最多刷新一次，不会反复刷新 */
 (async()=>{try{
   const r=await fetch(location.pathname,{cache:'no-cache'}),now=Date.parse(r.headers.get('last-modified')),mine=Date.parse(document.lastModified);
   if(!r.ok||!(now>mine+1000)||sessionStorage.getItem('updated')===String(now))return;
-  await r.text();await Promise.all(['cadence.js','facing.js','night.js','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
+  await r.text();await Promise.all(['cadence.js','facing.js','night.js?v=2','season.js','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
   if(paused&&!opening&&!over&&$('book').hidden){sessionStorage.setItem('updated',now);location.reload()}
 }catch(e){}})();
-window.game={me,get hour(){return hour},set hour(v){hour=v},view,open,endGame,again,onShake,legs,setMode,get timed(){return timed},get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
+window.game={me,get hour(){return hour},set hour(v){hour=v},get year(){return year},set year(v){year=v;first=-1},view,open,endGame,again,onShake,legs,setMode,get timed(){return timed},get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
 }
 </script>
 </body>

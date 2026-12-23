@@ -8,6 +8,8 @@ Famous landmarks (the Eiffel Tower, Big Ben, the Taj Mahal and more, in `landmar
 
 A full day lasts three minutes: day, sunset, a neon-lit night, then dawn (`night.js`). Add `#night` to the URL to start at night.
 
+Each run starts in a random season, and every five minutes the next one arrives: spring blossom, summer, autumn leaves, winter snow (`season.js`). Add `#spring`, `#summer`, `#autumn` or `#winter` to pick one, for example `#winter-night`.
+
 ## Controls
 
 | Device | How to play |

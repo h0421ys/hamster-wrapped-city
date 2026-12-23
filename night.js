@@ -15,6 +15,7 @@ const NIGHT=(()=>{
   // 每个面的发光数据藏在占位法线里：x 是亮度（负数=窗户，大于 4=星星点点地闪），y 是颜色（1=模型自己的颜色，2 起是 NEON），z 是随机数
   function light(m){m.onBeforeCompile=wire;return m}
   function wire(s){
+    SEASON.wire(s);
     s.uniforms.uNight=U.night;s.uniforms.uBeat=U.beat;s.uniforms.uNeon=U.neon;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uNight,uBeat;uniform vec3 uNeon[6];varying vec3 vLit;')
       .replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -33,7 +34,7 @@ const NIGHT=(()=>{
           float k=mix(.78+.22*sin(a),.6+.4*sin(a*2.2),tw);
           float dip=fract(uBeat*.07+id*9.); // 偶尔有一根灯管轻轻暗一下
           k*=1.-.45*step(.72,id)*smoothstep(0.,.02,dip)*smoothstep(.06,.04,dip);
-          vec3 c=color;int h=int(normal.y+.5)-2;
+          vec3 c=vColor;int h=int(normal.y+.5)-2;
           for(int i=0;i<6;i++)if(i==h)c=uNeon[i];
           vLit=c*g*k*smoothstep(id*.45,id*.45+.3,uNight);
         }
