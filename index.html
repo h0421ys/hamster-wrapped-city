@@ -54,6 +54,8 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #aim{display:none;position:fixed;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));min-width:84px;min-height:60px;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 22px/1 "ZCOOL KuaiLe",system-ui;touch-action:manipulation}body.run #aim{display:block}
 #over{position:fixed;inset:0;display:grid;place-items:center;z-index:5;overflow:hidden}
 #over::before{content:"";position:absolute;inset:0;background:#ffffff70;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:show .35s;transition:opacity .4s .18s}
+#home{position:absolute;right:12px;top:12px;z-index:1;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 20px/1 "ZCOOL KuaiLe",system-ui;padding:6px 18px}#over.out #home{opacity:0}
+#start.in #sign{animation:drop .62s cubic-bezier(.3,1.35,.5,1),sway 3.6s .62s ease-in-out infinite}
 #board{position:relative;width:min(88vw,360px);padding:18px 22px 14px;text-align:center;border:4px solid var(--ink);animation:drop .62s cubic-bezier(.3,1.35,.5,1)}
 #board>i{position:absolute;bottom:100%;width:8px;height:120vh;background:repeating-linear-gradient(24deg,#e9b978 0 7px,#c98f4e 7px 10px);border:2px solid var(--ink);box-sizing:content-box}
 #board>i:first-child{left:16%}#board>i:nth-child(2){right:16%}
@@ -67,9 +69,9 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 body.menu #end,body.menu #aim,body.menu #speed,body.menu #hud,body.menu .tag,body.menu #tip,body.menu #toast{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#sign,#go,#board{animation:none}}
 /* 矮屏幕：结算牌收紧；手机横放时左右两栏 */
-@media(max-height:680px){#start{gap:12px;padding-bottom:44px}#sign{width:min(76vw,44vh)}#board{padding:10px 20px}#board h2{font-size:36px}#cut{width:min(34vw,18vh,130px)}#stats{margin:6px 0 10px}#stats div{padding:2px}}
+@media(max-height:680px){#home{right:6px;top:6px;padding:6px 10px;font-size:18px}#board{margin-top:24px}#start{gap:12px;padding-bottom:44px}#sign{width:min(76vw,44vh)}#board{padding:10px 20px}#board h2{font-size:36px}#cut{width:min(34vw,18vh,130px)}#stats{margin:6px 0 10px}#stats div{padding:2px}}
 @media(max-height:480px){#start{gap:8px;padding-bottom:34px}#sign{width:min(60vw,46vh)}#go{font-size:34px;-webkit-text-stroke-width:7px}#how{bottom:calc(8px + env(safe-area-inset-bottom))}#best{min-height:0;font-size:17px}#start .mode,#timed{font-size:17px;min-height:38px;padding-top:3px;padding-bottom:3px}#start .mode span{padding:8px 14px}
-#board{width:min(92vw,620px);display:grid;grid-template-columns:1fr 1.3fr;column-gap:22px;align-items:center}#board>:not(i){grid-column:1}#board>#stats,#board>.mode,#board>#again{grid-column:2}#stats{grid-row:1/4}#board>.mode{grid-row:4}#again{grid-row:5}#cut{width:min(24vw,40vh)}}
+#home{right:4px;padding:6px;font-size:17px}#board{margin-top:0;width:min(calc(100vw - 116px),620px);display:grid;grid-template-columns:1fr 1.3fr;column-gap:22px;align-items:center}#board>:not(i){grid-column:1}#board>#stats,#board>.mode,#board>#again{grid-column:2}#stats{grid-row:1/4}#board>.mode{grid-row:4}#again{grid-row:5}#cut{width:min(24vw,40vh)}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -80,7 +82,7 @@ body.menu #end,body.menu #aim,body.menu #speed,body.menu #hud,body.menu .tag,bod
 <div id="toast" role="status"></div>
 <button id="end">结束</button>
 <button id="aim">校准</button>
-<section id="over" hidden aria-label="结算"><div id="board" class="card"><i></i><i></i>
+<section id="over" hidden aria-label="结算"><button id="home">首页</button><div id="board" class="card"><i></i><i></i>
 <p id="newbest">新纪录！</p><svg id="cut" viewBox="-46 -46 92 92" aria-hidden="true"></svg><h2 id="top"></h2><p id="old"></p><dl id="stats"></dl><button class="mode" type="button" role="switch" aria-checked="false" aria-label="运动模式"><span>普通模式</span><span>运动模式</span></button><button id="again">再卷一次</button></div></section>
 <div id="start" role="button" tabindex="0" aria-label="鼠你最卷，点击开卷"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><button class="mode" type="button" role="switch" aria-checked="false" aria-label="运动模式"><span>普通模式</span><span>运动模式</span></button><p id="best"></p><button id="timed" type="button" role="switch" aria-checked="false">限时 3 分钟<i></i></button><p id="how"></p></div>
 <div id="tip" class="card">方向键或 WASD 滚动，手机上按住屏幕拖动<i id="bar"></i></div>
@@ -491,7 +493,11 @@ function again(){
   setTimeout(()=>{$('over').hidden=true;opening=false;showBest()},900)}
 // 校准：把现在面朝的方向当作正前方
 $('aim').onclick=()=>{if(paused)return;legs.face.reset();legs.face.get();me.detour=0;me.aim=true;snd('click')};
-$('end').onclick=endGame;$('again').onclick=again;
+// 回到开始界面：结算牌拉走，logo 重新落下来
+function home(){
+  if(!over||opening)return;opening=true;$('over').className='out';setTimeout(()=>snd('pull'),130);reset(1);
+  setTimeout(()=>{$('over').hidden=true;$('start').className='in';$('start').hidden=false;showBest();over=opening=false;$('start').focus({preventScroll:true})},560)}
+$('home').onclick=home;$('end').onclick=endGame;$('again').onclick=again;
 
 /* ---------- 界面 ---------- */
 let tt;function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,1300)}
