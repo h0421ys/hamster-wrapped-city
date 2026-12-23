@@ -94,6 +94,7 @@ addEventListener('error',()=>{if(window.game)return;const g=document.getElementB
 <script src="cadence.js"></script>
 <script src="facing.js"></script>
 <script src="landmarks.js"></script>
+<script src="buildings.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id), T3=window.THREE;
@@ -114,8 +115,14 @@ class Model{
     return this.add(new T3.BoxGeometry(w,h,d,sx,sy,1),color,v=>{v.x+=x;v.y+=y+h/2;v.z+=z;fn&&fn(v)})}
   blob(x,y,z,rx,ry,rz,color,det=1){return this.add(new T3.IcosahedronGeometry(1,det),color,v=>v.set(v.x*rx+x,v.y*ry+y,v.z*rz+z))}
   cyl(x,y,z,r0,r1,h,color,n=8){return this.add(new T3.CylinderGeometry(r1,r0,h,n,this.sit||this.lite?1:Math.ceil(h/.6)),color,v=>{v.x+=x;v.y+=y+h/2;v.z+=z})}
+  // 从 a 点到 b 点的斜杆、上下大小不同的方台、旋转体（prof 是从下到上的 [半径, 高度]）、贴墙的圆盘（side 为真时朝右）
+  tall(h){return this.sit||this.lite?1:Math.max(1,Math.ceil(h/.6))}
+  strut(a,b,w0,w1,color){const L=(p,q,t)=>p+(q-p)*t;return this.add(new T3.BoxGeometry(1,1,1,1,this.tall(Math.abs(b[1]-a[1])),1),color,v=>{const t=v.y+.5,w=L(w0,w1,t),flat=Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1]);v.set(L(a[0],b[0],t)+(flat?0:v.x*w),L(a[1],b[1],t)+(flat?v.x*w:0),L(a[2],b[2],t)+v.z*w)})}
+  taper(x,y,z,w0,d0,w1,d1,h,color){return this.add(new T3.BoxGeometry(1,1,1,1,this.tall(h),1),color,v=>{const t=v.y+.5;v.set(x+v.x*(w0+(w1-w0)*t),y+t*h,z+v.z*(d0+(d1-d0)*t))})}
+  lathe(x,y,z,prof,color,n=10){return this.add(new T3.LatheGeometry(prof.map(p=>new T3.Vector2(...p)),n),color,v=>{v.x+=x;v.y+=y;v.z+=z})}
+  disc(x,y,z,r,t,color,side){return this.add(new T3.CylinderGeometry(r,r,t,12),color,v=>{const u=v.x,h=v.y,w=v.z;side?v.set(x+h,y+w,z+u):v.set(x+u,y+w,z+h)})}
   text(s,x,y,z,px,color){
-    const F={A:'25755',B:'65656',C:'34443',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',K:'55655',L:'44447',N:'65555',O:'25552',P:'65644',R:'65655',T:'72222',U:'55557',2:'61247',4:'55711'};
+    const F={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',R:'65655',S:'34216',T:'72222',U:'55557',2:'61247',4:'55711'};
     x-=(s.length*4-1)*px/2;
     for(const ch of s){[...F[ch]].forEach((n,r)=>{for(let b=0;b<3;b++)if(n&(4>>b))this.box(x+(b+.5)*px,y+(4-r)*px,z,px,px,.12,color)});x+=4*px}
     return this}
@@ -153,6 +160,7 @@ const KIND={
  tower:{n:'高楼',w:5.4,h:11,d:4.8,need:4,len:8.6,c:'#7a86b8',make:(m,c='#8b96c9')=>{m.box(0,0,0,5.4,1.4,4.8,'#5d678f').box(0,0,2.4,1.6,1.1,.1,'#ffeaa8');for(let f=0;f<8;f++){const y=1.4+f*1.15;m.box(0,y,0,5,1,4.4,c).box(0,y+1,0,5.3,.15,4.7,'#e8ebf7');for(let i=0;i<5;i++)m.box(-1.9+i*.95,y+.2,2.2,.6,.6,.08,(f*3+i*5)%7<2?'#ffe58a':glass);for(let i=0;i<4;i++)m.box(2.5,y+.2,-1.5+i,.08,.6,.62,(f*5+i*3)%7<2?'#ffe58a':glass)}
    m.box(0,10.6,0,2.6,.7,2.2,'#5d678f').ac(-1.8,10.6,.8).ac(1.8,10.6,.8).box(.6,11.3,0,.12,1.2,.12,'#ef3f3f')}},
 };
+Object.assign(KIND,BUILDINGS);
 for(const k in LANDMARKS)KIND[k]={need:4,...LANDMARKS[k]}; // 知名建筑：need 都是 4，再按 from 看圈数
 for(const k in KIND){const K=KIND[k];const vs=k==='car'?['#ff6a4d','#38a9e8','#9b6bf0','#ffc933']:k==='tower'?['#8b96c9','#e58f7b','#6fb7a8']:[undefined];
   [K.geos,K.lite]=[0,1].map(l=>vs.map(c=>{const m=new Model(K.sit,l);K.make(m,c);if(m.spin)K.spin=m.spin;return m.geo()}));K.cols=vs.map(c=>c||K.c)}
@@ -178,7 +186,7 @@ class Pool{
   flush(){const a=this.o.instanceMatrix;this.o.count=this.n;this.o.visible=this.n>0;a.updateRange.count=this.n*16;a.needsUpdate=true;this.n=0}
 }
 for(const k in KIND){const K=KIND[k];K.pool=K.lite.map(g=>[new Pool(g,mat,K.need===1?1500:K.from?60:400),new Pool(g,ghost,K.from?8:40)]);
-  if(K.sails){const g=K.sails(new Model(0,1)).geo();K.sailPool=[new Pool(g,mat,60),new Pool(g,ghost,8)]}}
+  if(K.sails){const g=K.sails(new Model(0,1)).geo();K.sailPool=[new Pool(g,mat,K.from?60:400),new Pool(g,ghost,K.from?8:40)]}}
 
 /* ---------- 无限地图：滚到哪里生成到哪里，离远的删掉 ---------- */
 const PX=24,PZ=19;
@@ -189,7 +197,17 @@ const GROUND=['#d8cfc0','#b8e56c','#f3dfae'].map(floor=>{const g=new Model(),fla
 const BLOCKS=[[[['barber',-6.4],['burger',-1.4],['cafe',4.6]],[['market',-4],['police',4.6]]],
  [[['hotel',-5.6],['cafe',.6],['barber',6.2]],[['tower',-5],['bank',3.6]]],
  [[['burger',-6.2],['bank',0],['barber',6.2]],[['court',-4],['tower',5]]],
- [[['cafe',-5],['burger',5]],[['court',3.6]]]];
+ [[['cafe',-5],['burger',5]],[['court',3.6]],1],
+ [[['donut',-5.6],['florist',-.4],['icecream',4.9]],[['cinema',-4.6],['fire',3.8]]],
+ [[['ramen',-5.8],['pet',-.5],['burger',4.8]],[['apartment',-5],['school',3.6]]],
+ [[['gas',-4.3],['donut',4.2]],[['hospital',-4.6],['hotel',3.4]]],
+ [[['icecream',-5.6],['florist',5]],[['pool',3.6]],1],
+ [[['pet',-6.2],['cafe',-.6],['ramen',5.4]],[['site',-4.4],['bank',4.4]]],
+ [[['barber',-6.2],['icecream',-1.2],['donut',4]],[['tower',-5],['gas',3.8]]],
+ [[['florist',-6.2],['burger',-1.2],['ramen',4.6]],[['fire',-4.8],['apartment',3.6]]],
+ [[['school',-3.9],['pet',4.4]],[['hospital',-4.6],['cinema',3.6]]],
+ [[['donut',-5.4],['icecream',4.8]],[['ferris',3.4]],1],
+ [[['ramen',-6],['barber',-.8],['florist',4.6]],[['market',-4.4],['site',4.4]]]]; // [前排, 后排, 1=带草地的公园]
 let items=[];const cells=new Map();
 /* 知名建筑：每 3×3 个街区里放一座，独占一个街区；它们轮流出现，轮完一遍再重新洗牌 */
 const FAME=Object.keys(LANDMARKS);let bag=[],salt=0;
@@ -200,12 +218,14 @@ const mod3=n=>((n%3)+3)%3;
 const BIG=1.3; // 滚轮大过这个倍数后，树和车只会被碾碎，不再占轮圈
 function put(k,x,z,o={}){const K=KIND[k];items.push({k,K,v:Math.floor(rnd()*K.geos.length),x,z,ry:o.ry||0,rz:0,s:1,hw:K.w/2,hd:K.d/2,vx:o.vx||0,shake:0,ghost:false,cell:o.vx?null:o.cell})}
 function addCell(i,j){
-  const cell=i+','+j,cx=i*PX,cz=j*PZ,type=Math.floor(rnd()*4),t=BLOCKS[type],p=(k,x,z,o={})=>put(k,cx+x,cz+z,{cell,...o}),pick=a=>a[Math.floor(rnd()*a.length)],big=me.g>BIG;
+  const cell=i+','+j,cx=i*PX,cz=j*PZ,near=[[-1,0],[1,0],[0,-1],[0,1]].map(([a,b])=>cells.get((i+a)+','+(j+b))?.type),p=(k,x,z,o={})=>put(k,cx+x,cz+z,{cell,...o}),pick=a=>a[Math.floor(rnd()*a.length)],big=me.g>BIG;
+  let type;do type=Math.floor(rnd()*BLOCKS.length);while(near.includes(type)); // 不和隔壁街区重样
+  const t=BLOCKS[type],park=t[2];
   if(famous(i,j)){cells.set(cell,{i,j,park:2});if(!bag.length)bag=FAME.filter(k=>!KIND[k].rare||me.n>=KIND[k].from-1).sort(()=>rnd()-.5);const k=bag.pop();p(k,0,0); // rare 的快卷得动了才会出现
     if(KIND[k].w<14)for(const x of[-7.4,7.4])for(const z of[-4.4,4.4])p('tree',x,z);if(!big)for(const x of[-5,-1.6,1.6,5])p(pick(['bench','seed','cone']),x,7.1);return}
-  cells.set(cell,{i,j,park:type===3?1:0});
+  cells.set(cell,{i,j,type,park:park?1:0});
   t[0].forEach(([k,x])=>p(k,x,2.5));t[1].forEach(([k,x])=>p(k,x,-3.1));
-  if(type===3)for(let q=0;q<5;q++)p('tree',-7.5+q*1.7,-4.6+(q%2)*2);
+  if(park)for(let q=0;q<5;q++)p('tree',-7.5+q*1.7,-4.6+(q%2)*2);
   if(big){p('tree',-5+rnd()*3,7.1);p('tree',4+rnd()*3,7.1)}
   else{for(let q=0;q<5;q++)p(pick(['tree','bench','seed','tree','cone']),-7.4+q*3.6+rnd(),7+rnd()*.4);
     for(let q=0;q<3;q++)p(pick(['tree','seed','bench']),-6+q*5.4+rnd(),-7.1);p('cone',-9.6,rnd()*8-4)}
@@ -222,10 +242,10 @@ function stream(all){
 }
 const M4=new T3.Matrix4(),P3=new T3.Vector3(),Q4=new T3.Quaternion(),E3=new T3.Euler(),S3=new T3.Vector3();
 const pose=(it,plain)=>M4.compose(P3.set(it.x+(plain?0:Math.sin(it.shake*30)*it.shake*.25),.06,it.z),Q4.setFromEuler(E3.set(0,it.ry,plain?0:it.rz)),plain?S3.set(1,1,1):S3.set(2-it.s,it.s,2-it.s));
-const R4=new T3.Matrix4(),sailTurn=()=>-clock*1.3; // 风车叶子的角度
+const R4=new T3.Matrix4(),sailTurn=K=>clock*(K.rate||-1.3); // 风车、摩天轮转到的角度
 function drawCity(){
   for(const c of cells.values())GROUND[c.park].add(M4.makeTranslation(c.i*PX,0,c.j*PZ));GROUND.forEach(p=>p.flush());
-  for(const it of items){it.K.pool[it.v][it.ghost?1:0].add(pose(it));if(it.K.sails)it.K.sailPool[it.ghost?1:0].add(M4.multiply(R4.makeRotationZ(sailTurn()).setPosition(...it.K.hub)))}
+  for(const it of items){it.K.pool[it.v][it.ghost?1:0].add(pose(it));if(it.K.sails)it.K.sailPool[it.ghost?1:0].add(M4.multiply(R4.makeRotationZ(sailTurn(it.K)).setPosition(...it.K.hub)))}
   for(const k in KIND)for(const p of KIND[k].sailPool?[...KIND[k].pool,KIND[k].sailPool]:KIND[k].pool){p[0].flush();p[1].flush()}
 }
 
@@ -297,11 +317,11 @@ class Wheel{
       if(K.sit){f=p.x/K.w+.5;r=p.y/K.h;ax=-p.z*kx}else{f=p.y/K.h;r=(p.z+K.d/2)/K.d;ax=-p.x*kx}
       r=r>1?1+(r-1)*.45:r;const a=sl.a+clamp(f,-.02,1.04)*sl.len*.985+sl.len*.0075,q=R+Math.max(0,r)*T*.97;
       to[i*3]=Math.cos(a)*q;to[i*3+1]=Math.sin(a)*q;to[i*3+2]=ax;return f};
-    for(let i=0;i<n;i++){blade(i,sailTurn());const q=p.clone();ord[i]=clamp(bend(i),0,1);p.copy(q);
+    for(let i=0;i<n;i++){blade(i,sailTurn(K));const q=p.clone();ord[i]=clamp(bend(i),0,1);p.copy(q);
       if(world){p.applyMatrix4(world);from[i*3]=p.x;from[i*3+1]=p.y;from[i*3+2]=p.z}}
     const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(world?from.slice():to,3));for(const k of['color','normal'])g.setAttribute(k,K.geos[v].attributes[k]);
     const o=mesh(g),arc={...sl,c:K.cols[v],on:!world};o.frustumCulled=false;o.userData.W=W;o.userData.arc=arc;this.spin.add(o);this.pieces.push(o);this.arcs.push(arc);
-    if(sp)o.userData.sail=()=>{const a=g.attributes.position;for(let i=sp[0];i<sp[1];i++){blade(i,sailTurn());bend(i)}for(let j=sp[0]*3;j<sp[1]*3;j++)a.array[j]=to[j];a.needsUpdate=true}; // 卷上轮圈后，这一圈拼满之前风叶继续转
+    if(sp)o.userData.sail=()=>{const a=g.attributes.position;for(let i=sp[0];i<sp[1];i++){blade(i,sailTurn(K));bend(i)}for(let j=sp[0]*3;j<sp[1]*3;j++)a.array[j]=to[j];a.needsUpdate=true}; // 卷上轮圈后，这一圈拼满之前风叶继续转
     if(world)this.anim.push({o,from,to,ord,t:0,arc,need:K.need});
     if(this.fill>.985)this.done=true}
   // 拼满一圈：合并成一个模型；第 4 圈以后往里压实，每 EVERY 圈整体变大
@@ -371,7 +391,7 @@ class Wheel{
         if(crush){items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],3,1);if(this===me)snd('crunch');continue}
         if(this.done||this.cool>0)continue;
         this.cool=(it.K.need>1?.3:.08)/Math.pow(this.g,1.6)/(1+3*this.rush);
-        this.attach(it.K,it.v,-Math.PI/2+.5-this.roll,pose(it,true));items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],6,1);if(this===me){const S=this.st;if(it.K.need>1&&it.K!==KIND.court)S.homes++;S.kinds[it.K.n]=(S.kinds[it.K.n]||0)+1;if(it.K.need<2||this.g<1.6||rnd()<.5)snd('pick',it.K.need);if(it.K.from)toast(`卷走${it.K.n}！`);hud()}}
+        this.attach(it.K,it.v,-Math.PI/2+.5-this.roll,pose(it,true));items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],6,1);if(this===me){const S=this.st;if(it.K.need>1&&it.K!==KIND.court&&it.K!==KIND.pool)S.homes++;S.kinds[it.K.n]=(S.kinds[it.K.n]||0)+1;if(it.K.need<2||this.g<1.6||rnd()<.5)snd('pick',it.K.need);if(it.K.from)toast(`卷走${it.K.n}！`);hud()}}
       else if(this.v>0&&dx*fx+dz*fz>0){this.x-=fx*.25;this.z-=fz*.25;
         if(this.v>2){it.shake=1;this.stun=.3;if(this===me&&jogging()){snd('bonk');this.detour=.7;this.dir=this.h+(-dx*fz+dz*fx>0?1.5:-1.5)}else if(this===me){snd('bonk');if(this.coast)this.face=mod(this.h+(rnd()<.5?1.9:-1.9));else toast(`${it.K.n}还太大，要第 ${it.K.from||it.K.need} 圈`)}else{this.detour=.9;this.dir=this.h+(rnd()<.5?1.7:-1.7)}puff(this.x+cx,1.2,this.z+cz,'#ffd573',5,1)}
         this.v=-this.v*.55;this.rush*=.3}}}
@@ -726,7 +746,7 @@ reset(T?clamp(+T[1],1,40):1);showBest();howTo();if(/[?&]mode=run\b/.test(locatio
 (async()=>{try{
   const r=await fetch(location.pathname,{cache:'no-cache'}),now=Date.parse(r.headers.get('last-modified')),mine=Date.parse(document.lastModified);
   if(!r.ok||!(now>mine+1000)||sessionStorage.getItem('updated')===String(now))return;
-  await r.text();await Promise.all(['cadence.js','facing.js','landmarks.js'].map(f=>fetch(f,{cache:'reload'})));
+  await r.text();await Promise.all(['cadence.js','facing.js','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
   if(paused&&!opening&&!over){sessionStorage.setItem('updated',now);location.reload()}
 }catch(e){}})();
 window.game={me,open,endGame,again,onShake,legs,setMode,get timed(){return timed},get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};
