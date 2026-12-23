@@ -147,14 +147,17 @@ class Model{
 }
 const glass='#39425e';
 /* w,h,d 主体尺寸；need 第几圈才能卷；len 占轮圈的弧长；sit=躺着贴（车、椅子） */
-const KIND={
- cone:{n:'路锥',w:.8,h:1,d:.8,need:1,len:1.1,c:'#ff7b3d',make:m=>m.box(0,0,0,.8,.12,.8,'#ff7b3d').cyl(0,.12,0,.3,.2,.35,'#ff7b3d').cyl(0,.47,0,.2,.13,.2,'#fff').cyl(0,.67,0,.13,.05,.3,'#ff7b3d')},
- seed:{n:'瓜子',w:1,h:1.6,d:.56,need:1,len:1.4,c:'#4b4657',float:1,make:m=>{ // 葵花籽：上尖下圆、中间鼓，黑壳上几道白纹从尖头散开
-   const R=[[0,.1],[.08,.26],[.28,.42],[.55,.49],[.85,.42],[1.3,.17],[1.6,.03]],D='#35323f',W='#efe6d2',G='#5a5563',A=[[.13,D],[.24,W],[.62,D],[.84,W],[Math.PI/2,D]];
+// 葵花籽：上尖下圆、中间鼓，黑壳上几道白纹从尖头散开。fine 是给巨型瓜子用的，弯起来更圆滑
+function husk(m,fine){
+   let R=[[0,.1],[.08,.26],[.28,.42],[.55,.49],[.85,.42],[1.3,.17],[1.6,.03]],D='#35323f',W='#efe6d2',G='#5a5563',A=[[.13,D],[.24,W],[.62,D],[.84,W],[Math.PI/2,D]];
    const seg=[];for(const s of[0,1,2,3]){let a=0;for(const[b,c]of A){const q=s*Math.PI/2,[u,v]=s%2?[q+Math.PI/2-b,q+Math.PI/2-a]:[q+a,q+b];seg.push([u,v,c]);a=b}}
    const at=([y,r],a)=>[Math.sin(a)*r,y,Math.cos(a)*r*.52+(Math.abs(Math.cos(a))>.97?Math.sign(Math.cos(a))*r*.05:0)];
-   R.slice(1).forEach((hi,i)=>{const lo=R[i];for(const[u,v,c]of seg){const k=col(i===5?'#d8c9a8':i===0&&c===W?G:c);for(const q of[at(lo,u),at(lo,v),at(hi,v),at(lo,u),at(hi,v),at(hi,u)]){m.p.push(...q);m.c.push(k.r,k.g,k.b)}}});
-   m.box(0,-.02,0,.16,.06,.1,'#d8c9a8')}},
+   if(fine&&!m.lite)R=R.flatMap((a,i)=>i?[.33,.67,1].map(t=>[0,1].map(k=>R[i-1][k]+(a[k]-R[i-1][k])*t)):[a]);
+   R.slice(1).forEach((hi,i)=>{const lo=R[i];for(const[u,v,c]of seg){const k=col(lo[0]>=1.3?'#d8c9a8':hi[0]<=.08&&c===W?G:c);for(const q of[at(lo,u),at(lo,v),at(hi,v),at(lo,u),at(hi,v),at(hi,u)]){m.p.push(...q);m.c.push(k.r,k.g,k.b)}}});
+  m.box(0,-.02,0,.16,.06,.1,'#d8c9a8')}
+const KIND={
+ cone:{n:'路锥',w:.8,h:1,d:.8,need:1,len:1.1,c:'#ff7b3d',make:m=>m.box(0,0,0,.8,.12,.8,'#ff7b3d').cyl(0,.12,0,.3,.2,.35,'#ff7b3d').cyl(0,.47,0,.2,.13,.2,'#fff').cyl(0,.67,0,.13,.05,.3,'#ff7b3d')},
+ seed:{n:'瓜子',w:1,h:1.6,d:.56,need:1,len:1.4,c:'#4b4657',float:[.42,.12,1.9],make:m=>husk(m)},
  bench:{n:'长椅',w:1.7,h:.9,d:.8,need:1,len:1.5,sit:1,c:'#f3b63a',make:m=>m.box(0,.36,.05,1.7,.12,.6,'#f3b63a').box(0,.5,-.28,1.7,.4,.1,'#f3b63a').box(-.6,0,.05,.12,.36,.5,'#4a4f60').box(.6,0,.05,.12,.36,.5,'#4a4f60')},
  tree:{n:'树',w:1.3,h:2.1,d:1.3,need:1,len:1.6,c:'#8fc42e',make:m=>m.box(0,0,0,.32,.6,.32,'#7a4b3a').box(0,.55,0,1.2,.8,1.2,'#8fc42e').box(0,1.35,0,.85,.6,.85,'#a4d63c')},
  car:{n:'汽车',w:2.6,h:1.4,d:1.3,need:1,len:2,sit:1,c:'#ff6a4d',make:(m,c='#ff6a4d')=>{m.box(0,.25,0,2.6,.5,1.3,c).box(-.15,.75,0,1.4,.5,1.1,'#fbfdff').box(-.15,.82,0,1.15,.32,1.14,glass).box(-.15,.82,0,1.44,.32,.85,glass).box(1.28,.42,.4,.08,.16,.22,'#ffe9a0').box(1.28,.42,-.4,.08,.16,.22,'#ffe9a0');
@@ -178,14 +181,19 @@ const KIND={
    m.box(0,10.6,0,2.6,.7,2.2,'#5d678f').ac(-1.8,10.6,.8).ac(1.8,10.6,.8).box(.6,11.3,0,.12,1.2,.12,'#ef3f3f')}},
 };
 Object.assign(KIND,BUILDINGS);
-for(const k in LANDMARKS)KIND[k]={need:4,...LANDMARKS[k]}; // 知名建筑：need 都是 4，再按 from 看圈数
+// 知名建筑：need 都是 4，再按 from 看圈数；放大到几乎占满一个街区，最高 32
+for(const k in LANDMARKS){const L=LANDMARKS[k],s=Math.min(1.5,17.4/L.w,12.8/L.d,32/L.h),y=s*(L.rise||1);
+  KIND[k]={need:4,...L,w:L.w*s,h:L.h*y,d:L.d*s,len:L.len*1.2,grow:[s,y],hub:L.hub&&L.hub.map(v=>v*s)}}
+const FEAST=25; // 滚到这一圈以后，地图上会刷新巨型瓜子
+KIND.bigseed={n:'巨型瓜子',w:10,h:16,d:5.6,need:4,from:FEAST,len:24,c:'#4b4657',float:[2,.6,.9],grow:[10,10],make:m=>husk(m,1)};
+const enlarge=(m,g)=>{if(g)for(let i=0;i<m.p.length;i+=3){m.p[i]*=g[0];m.p[i+1]*=g[1];m.p[i+2]*=g[0]}return m};
 for(const k in KIND){const K=KIND[k];const vs=k==='car'?['#ff6a4d','#38a9e8','#9b6bf0','#ffc933']:k==='tower'?['#8b96c9','#e58f7b','#6fb7a8']:[undefined];
-  const build=(lite,cut,c)=>{const m=new Model(K.sit,lite,cut);K.make(m,c);return Object.assign(m.geo(),{spin:m.spin})};
+  const build=(lite,cut,c)=>{const m=new Model(K.sit,lite,cut);K.make(m,c);enlarge(m,K.grow);return Object.assign(m.geo(),{spin:m.spin})};
   K.lite=vs.map(c=>build(1,1,c));K.geos=vs.map(c=>build(0,1,c));K.cols=vs.map(c=>c||K.c);
   const made={};K.bent=(cut,v)=>cut===1?K.geos[v]:made[cut+'-'+v]||=build(0,cut,vs[v]); // 弯到轮圈上用的：圈数越高每栋占的弧越短，用切得更粗的也一样圆；第一次用到才做
   // tall、wide：模型的高和水平半径（含风叶），判断在不在画面里用
-  const B=K.lite.map(g=>g.boundingBox),far=b=>Math.max(-b.min.x,b.max.x,-b.min.z,b.max.z);K.tall=Math.max(...B.map(b=>b.max.y));K.wide=Math.max(...B.map(far))*1.42;
-  if(K.sails){const b=K.sails(new Model(0,1)).geo().boundingBox,q=Math.max(b.max.y,-b.min.y,b.max.x,-b.min.x)*1.42;K.tall=Math.max(K.tall,K.hub[1]+q);K.wide=Math.max(K.wide,Math.abs(K.hub[0])+Math.abs(K.hub[2])+q)}}
+  const B=K.lite.map(g=>g.boundingBox),far=b=>Math.max(-b.min.x,b.max.x,-b.min.z,b.max.z);K.tall=Math.max(...B.map(b=>b.max.y))+(K.float?K.float[0]+K.float[1]:0);K.wide=Math.max(...B.map(far))*1.42;
+  if(K.sails){const b=enlarge(K.sails(new Model(0,1)),K.grow).geo().boundingBox,q=Math.max(b.max.y,-b.min.y,b.max.x,-b.min.x)*1.42;K.tall=Math.max(K.tall,K.hub[1]+q);K.wide=Math.max(K.wide,Math.abs(K.hub[0])+Math.abs(K.hub[2])+q)}}
 
 /* ---------- 场景 ---------- */
 const PITCH0=40,YAW=20*Math.PI/180;let pitch=PITCH0,dur=.9,clock=0;
@@ -208,7 +216,7 @@ class Pool{
   flush(){const a=this.o.instanceMatrix;this.o.count=this.n;this.o.visible=this.n>0;a.updateRange.count=this.n*16;a.needsUpdate=true;this.n=0}
 }
 for(const k in KIND){const K=KIND[k];K.pool=K.lite.map(g=>[new Pool(g,mat,K.need===1?1500:K.from?60:400),new Pool(g,ghost,K.from?8:40)]);
-  if(K.sails){const g=K.sails(new Model(0,1)).geo();K.sailPool=[new Pool(g,mat,K.from?60:400),new Pool(g,ghost,K.from?8:40)]}}
+  if(K.sails){const g=enlarge(K.sails(new Model(0,1)),K.grow).geo();K.sailPool=[new Pool(g,mat,K.from?60:400),new Pool(g,ghost,K.from?8:40)]}}
 
 /* ---------- 无限地图：滚到哪里生成到哪里，离远的删掉 ---------- */
 const PX=24,PZ=19;
@@ -233,19 +241,23 @@ const BLOCKS=[[[['barber',-6.4],['burger',-1.4],['cafe',4.6]],[['market',-4],['p
 let items=[];const cells=new Map();
 /* 知名建筑：每 3×3 个街区里放一座，独占一个街区；它们轮流出现，轮完一遍再重新洗牌 */
 const FAME=Object.keys(LANDMARKS);let bag=[],salt=0;
-function famous(i,j){
-  const a=Math.floor((i+1)/3),b=Math.floor((j+1)/3),q=!a&&!b?7:(Math.imul(a*73856093^b*19349663^salt,2654435761)>>>8)%9; // 开局那座固定在起点前方
-  return mod3(i+1)*3+mod3(j+1)===q}
+// 这个街区留给谁：1 是知名建筑，2 是巨型瓜子（滚到 FEAST 圈才有），0 是普通街区
+function spot(i,j){
+  const a=Math.floor((i+1)/3),b=Math.floor((j+1)/3),q=!a&&!b?7:(Math.imul(a*73856093^b*19349663^salt,2654435761)>>>8)%9,me9=mod3(i+1)*3+mod3(j+1); // 开局那座固定在起点前方
+  return me9===q?1:me9===(q+4)%9&&me.n>=FEAST?2:0}
+// 刚滚到 FEAST 圈：画面外已经生成的街区也换成巨型瓜子
+function feast(){for(const[k,c]of cells)if(spot(c.i,c.j)===2&&!inView(c.i*PX,c.j*PZ,14,0,32)){cells.delete(k);items=items.filter(i=>i.cell!==k)}}
 const mod3=n=>((n%3)+3)%3;
 const BIG=1.3; // 滚轮大过这个倍数后，树和车只会被碾碎，不再占轮圈
-function put(k,x,z,o={}){const K=KIND[k];items.push({k,K,v:Math.floor(rnd()*K.geos.length),x,z,ry:o.ry||0,rz:0,s:1,hw:K.w/2,hd:K.d/2,vx:o.vx||0,shake:0,ghost:false,cell:o.vx?null:o.cell})}
+function put(k,x,z,o={}){const K=KIND[k];items.push({k,K,v:Math.floor(rnd()*K.geos.length),x,z,ry:o.ry||0,rz:0,s:1,hw:K.w/2,hd:(K.float?K.w:K.d)/2,vx:o.vx||0,shake:0,ghost:false,cell:o.vx?null:o.cell})}
 function addCell(i,j){
   const cell=i+','+j,cx=i*PX,cz=j*PZ,near=[[-1,0],[1,0],[0,-1],[0,1]].map(([a,b])=>cells.get((i+a)+','+(j+b))?.type),p=(k,x,z,o={})=>put(k,cx+x,cz+z,{cell,...o}),pick=a=>a[Math.floor(rnd()*a.length)],big=me.g>BIG,CURB=6.05, // 人行道中线：小东西都摆在人行道上，不占马路
     small=(a,x,z)=>{const k=pick(a);p(k,x,z,{ry:k==='bench'&&z>0?Math.PI:0})}; // 长椅面朝街区里面
   let type;do type=Math.floor(rnd()*BLOCKS.length);while(near.includes(type)); // 不和隔壁街区重样
   const t=BLOCKS[type],park=t[2];
-  if(famous(i,j)){cells.set(cell,{i,j,park:2});if(!bag.length)bag=FAME.filter(k=>!KIND[k].rare||me.n>=KIND[k].from-1).sort(()=>rnd()-.5);const k=bag.pop();p(k,0,0); // rare 的快卷得动了才会出现
-    if(KIND[k].w<14)for(const x of[-7.4,7.4])for(const z of[-4.4,4.4])p('tree',x,z);if(!big&&KIND[k].d<12)for(const x of[-5,-1.6,1.6,5])small(['bench','seed','cone'],x,CURB);return}
+  const who=spot(i,j);
+  if(who){cells.set(cell,{i,j,park:who===2?1:2});let k='bigseed';if(who===1){if(!bag.length)bag=FAME.filter(k=>!KIND[k].rare||me.n>=KIND[k].from-1).sort(()=>rnd()-.5);k=bag.pop()}p(k,0,0); // rare 的快卷得动了才会出现
+    const{w,d}=KIND[k];if(w<14.5||d<10)for(const x of[-8.2,8.2])for(const z of[-CURB,CURB])p('tree',x,z);if(!big&&d<11)for(const x of[-5,-1.6,1.6,5])small(['bench','seed','cone'],x,CURB);return}
   cells.set(cell,{i,j,type,park:park?1:0});
   t[0].forEach(([k,x])=>p(k,x,2.5));t[1].forEach(([k,x])=>p(k,x,-3.1));
   if(park)for(let q=0;q<4;q++)p('tree',-7.5+q*1.7,-4.6+(q%2)*2);
@@ -258,14 +270,15 @@ function addCell(i,j){
 const eye=()=>me.host||me; // 镜头跟谁：被粘住时跟着碾你的那只
 function reach(){const as=innerWidth/innerHeight,H=(view.zoom||8)*Math.max(1,.8/as),w=H*as,d=H/Math.sin(pitch*Math.PI/180)+14;return[w*Math.cos(YAW)+d*Math.sin(YAW)+6,w*Math.sin(YAW)+d*Math.cos(YAW)+6]}
 function stream(all){
-  const E=eye(),[ex,ez]=reach(),fx=ex+PX/2,fz=ez+PZ/2;let n=all?1e9:6;
-  for(let i=Math.ceil((E.x-fx)/PX);i<=(E.x+fx)/PX;i++)for(let j=Math.ceil((E.z-fz)/PZ);j<=(E.z+fz)/PZ;j++)if(n>0&&!cells.has(i+','+j)){addCell(i,j);n--}
-  let gone=null;for(const[k,c]of cells)if(Math.abs(c.i*PX-E.x)>fx+12||Math.abs(c.j*PZ-E.z)>fz+12){cells.delete(k);(gone=gone||new Set()).add(k)}
+  const E=eye(),[ex,ez]=reach(),fx=ex+PX/2,fz=ez+PZ/2; // 靠镜头那边多生成 10：高的建筑脚在画面外，头已经看得到
+  let n=all?1e9:6;
+  for(let i=Math.ceil((E.x-fx)/PX);i<=(E.x+fx)/PX;i++)for(let j=Math.ceil((E.z-fz)/PZ);j<=(E.z+fz+10)/PZ;j++)if(n>0&&!cells.has(i+','+j)){addCell(i,j);n--}
+  let gone=null;for(const[k,c]of cells)if(Math.abs(c.i*PX-E.x)>fx+12||Math.abs(c.j*PZ-E.z-5)>fz+17){cells.delete(k);(gone=gone||new Set()).add(k)}
   if(gone||all)items=items.filter(i=>!(i.vx?Math.abs(i.x-E.x)>fx+14||Math.abs(i.z-E.z)>fz+14:gone&&gone.has(i.cell)))
 }
 const M4=new T3.Matrix4(),P3=new T3.Vector3(),Q4=new T3.Quaternion(),E3=new T3.Euler(),S3=new T3.Vector3();
 // 带 float 的小东西悬在地面上，一边慢慢上下浮、一边原地自转
-const pose=(it,plain)=>M4.compose(P3.set(it.x+(plain?0:Math.sin(it.shake*30)*it.shake*.25),it.K.float?.42+Math.sin(clock*2.2+it.x)*.12:.06,it.z),Q4.setFromEuler(E3.set(0,it.K.float?clock*1.9+it.x:it.ry,plain?0:it.rz)),plain?S3.set(1,1,1):S3.set(2-it.s,it.s,2-it.s));
+const pose=(it,plain)=>M4.compose(P3.set(it.x+(plain?0:Math.sin(it.shake*30)*it.shake*.25),it.K.float?it.K.float[0]+Math.sin(clock*2.2+it.x)*it.K.float[1]:.06,it.z),Q4.setFromEuler(E3.set(0,it.K.float?clock*it.K.float[2]+it.x:it.ry,plain?0:it.rz)),plain?S3.set(1,1,1):S3.set(2-it.s,it.s,2-it.s));
 const R4=new T3.Matrix4(),sailTurn=K=>clock*(K.rate||-1.3); // 风车、摩天轮转到的角度
 /* 只画看得见的：物体和它的影子都在画面外，就不交给显卡。y0、y1 是物体最低和最高处，rad 是水平半径 */
 const EYE={};
@@ -377,7 +390,7 @@ class Wheel{
     else{this.rings.shift();this.drop(this.layers.shift());
       this.layers.forEach((o,k)=>{const a=o.geometry.attributes.position.array,from=a.slice(),to=a.slice(),r0=RAD[k+1],r1=RAD[k+2],q0=RAD[k],q1=RAD[k+1];
         for(let i=0;i<a.length;i+=3){const r=Math.hypot(a[i],a[i+1]),q=(q0+(r-r0)/(r1-r0)*(q1-q0))/r;to[i]*=q;to[i+1]*=q}this.squash.push({o,from,to,t:0})})}
-    if(!quiet&&this===me){const big=this.n<=4||tierOf(this.n)>was;toast(big?'滚轮变大！':'压实！');snd(big?'grow':'press');hud()}}
+    if(!quiet&&this===me){const big=this.n<=4||tierOf(this.n)>was;toast(this.n===FEAST?'巨型瓜子出现了！':big?'滚轮变大！':'压实！');if(this.n===FEAST)feast();snd(big?'grow':'press');hud()}}
   // 被撞掉几块楼
   lose(k){
     if(this.done)return;
@@ -434,7 +447,7 @@ class Wheel{
         if(crush){items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],3,1);if(this===me)snd('crunch');continue}
         if(this.done||this.cool>0)continue;
         this.cool=(it.K.need>1?.3:.08)/Math.pow(this.g,1.6)/(1+3*this.rush);
-        this.attach(it.K,it.v,-Math.PI/2+.5-this.roll,pose(it,true));items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],6,1);if(this===me){const S=this.st;if(it.K.need>1&&it.K!==KIND.court&&it.K!==KIND.pool)S.homes++;S.kinds[it.K.n]=(S.kinds[it.K.n]||0)+1;if(it.K.need>1)collected(it.k);if(it.K.need<2||this.g<1.6||rnd()<.5)snd('pick',it.K.need);if(it.K.from)toast(`卷走${it.K.n}！`);hud()}}
+        this.attach(it.K,it.v,-Math.PI/2+.5-this.roll,pose(it,true));items.splice(i,1);puff(it.x,1,it.z,it.K.cols[it.v],6,1);if(this===me){const S=this.st;if(it.K.need>1&&it.K!==KIND.court&&it.K!==KIND.pool&&it.K!==KIND.bigseed)S.homes++;S.kinds[it.K.n]=(S.kinds[it.K.n]||0)+1;if(it.K.need>1)collected(it.k);if(it.K.need<2||this.g<1.6||rnd()<.5)snd('pick',it.K.need);if(it.K.from)toast(`卷走${it.K.n}！`);hud()}}
       else if(this.v>0&&dx*fx+dz*fz>0){this.x-=fx*.25;this.z-=fz*.25;
         if(this.v>2){it.shake=1;this.stun=.3;if(this===me&&jogging()){snd('bonk');this.detour=.7;this.dir=this.h+(-dx*fz+dz*fx>0?1.5:-1.5)}else if(this===me){snd('bonk');if(this.coast)this.face=mod(this.h+(rnd()<.5?1.9:-1.9));else toast(`${it.K.n}还太大，要第 ${it.K.from||it.K.need} 圈`)}else{this.detour=.9;this.dir=this.h+(rnd()<.5?1.7:-1.7)}puff(this.x+cx,1.2,this.z+cz,'#ffd573',5,1)}
         this.v=-this.v*.55;this.rush*=.3}}}
