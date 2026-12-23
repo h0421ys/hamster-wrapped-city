@@ -105,7 +105,7 @@ addEventListener('error',()=>{if(window.game)return;const g=document.getElementB
 <script src="three.min.js"></script>
 <script src="cadence.js"></script>
 <script src="facing.js"></script>
-<script src="season.js?v=2"></script>
+<script src="season.js?v=3"></script>
 <script src="night.js?v=2"></script>
 <script src="landmarks.js"></script>
 <script src="buildings.js"></script>
@@ -876,7 +876,7 @@ reset(T?clamp(+T[1],1,40):1);showBest();howTo();if(/[?&]mode=run\b/.test(locatio
 (async()=>{try{
   const r=await fetch(location.pathname,{cache:'no-cache'}),now=Date.parse(r.headers.get('last-modified')),mine=Date.parse(document.lastModified);
   if(!r.ok||!(now>mine+1000)||sessionStorage.getItem('updated')===String(now))return;
-  await r.text();await Promise.all(['cadence.js','facing.js','night.js?v=2','season.js?v=2','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
+  await r.text();await Promise.all(['cadence.js','facing.js','night.js?v=2','season.js?v=3','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
   if(paused&&!opening&&!over&&$('book').hidden){sessionStorage.setItem('updated',now);location.reload()}
 }catch(e){}})();
 window.game={me,get hour(){return hour},set hour(v){hour=v},get year(){return year},set year(v){year=v;first=-1},view,open,endGame,again,onShake,legs,setMode,get timed(){return timed},get mode(){return mode},get paused(){return paused},unpause(){paused=false},audio,snd,yell,SOUNDS,wheels,get items(){return items},reset,keys,gyro,onTilt,cells,info:R3.info,halt(){stop=true},sim(n){for(let i=0;i<n;i++){clock+=.016;step(.016)}},draw};

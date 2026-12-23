@@ -5,10 +5,10 @@ const SEASON=(()=>{
   const T3=window.THREE,LONG=300,TURN=25;
   const lin=c=>new T3.Color(c).convertSRGBToLinear();
   const LIST=[
-    {id:'spring',n:'春天',leaf:['#ff9fc4','#ffc4da','#ffe6ee'],grass:'#bfe884',litter:['#ffb3cf','#ffd9e6'],sun:[1,.95,.95],k:.96,sky:1.02,snow:0,fall:0,amt:.32},
+    {id:'spring',n:'春天',leaf:['#ff9fc4','#ffc4da','#ffe6ee'],grass:'#bfe884',litter:['#ffb3cf','#ffd9e6'],sun:[1,.95,.95],k:.96,sky:1.02,snow:0,fall:0,amt:.21},
     {id:'summer',n:'夏天',leaf:['#4fa832','#63b93a','#3f9640'],grass:'#8fd04a',litter:null,sun:[1,.97,.84],k:1.2,sky:.94,snow:0,fall:3,amt:.4},
-    {id:'autumn',n:'秋天',leaf:['#e2492f','#f5902a','#f7c02e'],grass:'#d9c25a',litter:['#e8602c','#f2ab34'],sun:[1,.9,.72],k:1.06,sky:.97,snow:0,fall:1,amt:.3},
-    {id:'winter',n:'冬天',leaf:['#4d8060','#5b8f6a','#47755f'],grass:'#b9c08a',litter:null,sun:[.9,.95,1],k:.84,sky:.96,snow:1,fall:2,amt:.75}];
+    {id:'autumn',n:'秋天',leaf:['#e2492f','#f5902a','#f7c02e'],grass:'#d9c25a',litter:['#e8602c','#f2ab34'],sun:[1,.9,.72],k:1.06,sky:.97,snow:0,fall:1,amt:.2},
+    {id:'winter',n:'冬天',leaf:['#4d8060','#5b8f6a','#47755f'],grass:'#b9c08a',litter:null,sun:[.9,.95,1],k:.84,sky:.96,snow:1,fall:2,amt:.5}];
   for(const s of LIST){s.leafLin=s.leaf.map(lin);s.grassLin=lin(s.grass)}
   const v3=n=>Array.from({length:n},()=>new T3.Color());
   const U={leafA:{value:v3(3)},leafB:{value:v3(3)},turn:{value:1},grass:{value:new T3.Color()},litterC:{value:v3(2)},litter:{value:0},snow:{value:0},up:{value:new T3.Vector3(0,1,0)}};
