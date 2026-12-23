@@ -4,6 +4,8 @@ A small 3D browser game. Roll a hamster wheel through an endless toy city, curl 
 
 Works on phones and computers. No install needed.
 
+Famous landmarks (the Eiffel Tower, Big Ben, the Taj Mahal and more, in `landmarks.js`) each fill a whole block. They only roll up once your wheel has enough rings.
+
 ## Controls
 
 | Device | How to play |
