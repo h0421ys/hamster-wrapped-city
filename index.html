@@ -146,7 +146,7 @@ body.menu #end,body.menu #aim,body.menu #pilot,body.menu #speed,body.menu #hud,b
 <section class="fold"><h3><button type="button" aria-expanded="false" aria-controls="rims"><span><span data-t="wheel">滚轮</span></span><small></small><i aria-hidden="true"></i></button></h3><div id="rims" class="skins" hidden></div></section>
 <section class="fold"><h3><button type="button" aria-expanded="false" aria-controls="langs"><span><b aria-hidden="true">🌐</b><span data-t="language">语言</span></span><small></small><i aria-hidden="true"></i></button></h3><div id="langs" class="pick" hidden></div></section></div></section>
 <div id="tip" class="card"> <i id="bar"></i></div>
-<script src="lang.js?v=7"></script>
+<script src="lang.js?v=8"></script>
 <script>
 LANG.start();
 // 游戏没能跑起来时，在开始界面上说明原因，不让玩家对着没反应的按钮干等
@@ -1102,7 +1102,7 @@ reset(T?clamp(+T[1],1,40):1);relang();if(/[?&]mode=run\b/.test(location.search))
 (async()=>{try{
   const r=await fetch(location.pathname,{cache:'no-cache'}),now=Date.parse(r.headers.get('last-modified')),mine=Date.parse(document.lastModified);
   if(!r.ok||!(now>mine+1000)||sessionStorage.getItem('updated')===String(now))return;
-  await r.text();await Promise.all(['lang.js?v=7','results.js?v=2','skins.js','cadence.js?v=2','facing.js?v=2','pilot.js','night.js?v=2','season.js?v=3','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
+  await r.text();await Promise.all(['lang.js?v=8','results.js?v=2','skins.js','cadence.js?v=2','facing.js?v=2','pilot.js','night.js?v=2','season.js?v=3','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
   if(paused&&!opening&&!over&&$('book').hidden&&$('prefs').hidden){sessionStorage.setItem('updated',now);location.reload()}
 }catch(e){}})();
 // 弯曲用的模型趁空闲一个一个提前做好，不等卷到的那一刻才做，免得顿一下；灯光着色器也先编译好
