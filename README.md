@@ -10,7 +10,7 @@ A full day lasts three minutes: day, sunset, a neon-lit night, then dawn (`night
 
 Each run starts in a random season, and every five minutes the next one arrives: spring blossom, summer, autumn leaves, winter snow (`season.js`). Add `#spring`, `#summer`, `#autumn` or `#winter` to pick one, for example `#winter-night`.
 
-The results page (`results.js` holds the titles, the rest is in `index.html`) shows your hamster and wheel, a title for the run, the landmarks you rolled up and your numbers. Its background follows the season.
+The results page (`results.js` holds the titles, the rest is in `index.html`) shows your hamster and wheel, a title for the run, the landmarks you rolled up and your numbers. Its background follows the season. The share button there draws a 3:4 picture of the run with a QR code to the game (`poster` in `results.js`).
 
 ## Controls
 

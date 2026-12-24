@@ -1,28 +1,70 @@
 /* 结算页用到的资料：称号怎么评、四季的天空和飘落物、脚印图案。
    称号的文字在 lang.js 的 titles 里；模型照片在 index.html 的“结算页”一段里拍 */
 const RESULTS=(()=>{
-  /* 每个称号给这一局打一个分，1 分左右算很厉害，分最高的当选；都不到 LOW 就按圈数给入门称号。
+  /* 每个称号给这一局打一个分，1 分左右算很厉害。到 GOOD 的都算够格，从里面随机挑一个，这样后期不会每局都是同一个称号；
+     没有够格的就取分最高的，都不到 LOW 就按圈数给入门称号。巨型瓜子后期太多，不参加评称号。
      S 是这一局的记录；legends 是卷到的传奇建筑，从最难的排起；common 是普通建筑，从最多的排起 */
-  const LOW=.4;
+  const LOW=.4,GOOD=.8;
   function title(S,run,legends,common){
-    const L=legends[0],all=legends.length;
+    const all=legends.filter(k=>k!=='bigseed'),L=all[0];
     const list=[
-      ['seeds',(S.kinds.bigseed||0)/2],
-      ['globe',all/10],
-      ['reaper',L&&L!=='bigseed'?.45+(LANDMARKS[L].from-6)/36:0,L],
+      ['globe',all.length/10],
+      ['reaper',L?.45+(LANDMARKS[L].from-6)/36:0,L],
       ['fast',S.vmax/420],
-      ['wrecker',Math.min(.95,S.homes/160)],
-      ['fan',common.length?Math.min(.9,S.kinds[common[0]]/26):0,common[0]],
+      ['wrecker',S.homes/170],
+      ['fan',common.length?S.kinds[common[0]]/29:0,common[0]],
       ...(run?[['steps',S.steps/4000]]:[['crusher',S.crush/12],['bumper',S.fly/10]])];
-    const b=list.reduce((a,c)=>c[1]>a[1]?c:a);
+    const good=list.filter(t=>t[1]>=GOOD),b=good.length?good[Math.floor(Math.random()*good.length)]:list.reduce((a,c)=>c[1]>a[1]?c:a);
     return b[1]>=LOW?[b[0],b[2]]:[S.top<3?'sleepy':S.top<6?'rookie':'local']}
 
   // 天空从上到下两种颜色；fall 是飘落物的样子（index.html 里 #fall 的 class）和颜色
   const SKY={spring:{sky:['#a9dcff','#ffe3ee'],fall:['#ff9fc4','#ffc4da','#ffe6ee']},summer:{sky:['#45b9fb','#c9f0ff'],fall:null},
     autumn:{sky:['#ffc98a','#fff0d2'],fall:['#e2492f','#f5902a','#f7c02e']},winter:{sky:['#9dbbe2','#e8f0fb'],fall:['#ffffff']}};
 
-  // 一串仓鼠脚印：四个小脚趾加一个脚掌，左右交错往前走
-  const foot=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cy="3" rx="5" ry="4.4"/>${[[-6,-3,-30],[-2.3,-6.6,-10],[2.3,-6.6,10],[6,-3,30]].map(([a,b,q])=>`<ellipse cx="${a}" cy="${b}" rx="1.7" ry="3" transform="rotate(${q} ${a} ${b})"/>`).join('')}</g>`;
-  const PAWS=`<svg class="paws" viewBox="0 0 108 44" aria-hidden="true">${foot(12,31,78)}${foot(38,13,78)}${foot(64,31,78)}${foot(92,13,78)}</svg>`;
-  return{title,SKY,PAWS}
+  // 一串仓鼠脚印：四个小脚趾加一个脚掌，左右交错往前走。网页里用 SVG，分享图上用同一份数据画
+  const STEPS=[[12,31],[38,13],[64,31],[92,13]],TOES=[[-6,-3,-30],[-2.3,-6.6,-10],[2.3,-6.6,10],[6,-3,30]];
+  const PAWS=`<svg class="paws" viewBox="0 0 108 44" aria-hidden="true">${STEPS.map(([x,y])=>`<g transform="translate(${x} ${y}) rotate(78)"><ellipse cy="3" rx="5" ry="4.4"/>${TOES.map(([a,b,q])=>`<ellipse cx="${a}" cy="${b}" rx="1.7" ry="3" transform="rotate(${q} ${a} ${b})"/>`).join('')}</g>`).join('')}</svg>`;
+
+  /* 分享图：竖版 3:4。d 是 index.html 整理好的这一局的资料，pics 里的图都是画好的画布 */
+  const W=1080,H=1440,INK='#33384a',CARD='#fffdf6',HOT='#ff6a4d';
+  // 二维码：正式链接，33×33 格，每行一个十六进制数。换网址要重新生成
+  const QR='1fd98c87f,1057d6441,1753e3d5d,17477585d,175e3845d,1043b6641,1fd55557f,b4500,13fa5d297,930aeb1c,1cc1b1b5d,1b1794125,42a8743,19394f2a8,d4deb47c,b319539d,12c4612f0,101c2fd57,9d43f36d,1390c245d,1ac016d08,12b888e3c,17580f603,148fab617,1b59d01f0,16bcb16,1fdfab354,1057edd1d,1755daff3,17559472d,174be233b,10454347f,1fd57e1b0'.split(',').map(r=>[...parseInt(r,16).toString(2).padStart(33,'0')]);
+  function poster(d){
+    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),P=d.pics,SANS='system-ui,"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif';
+    const box=(x,y,w,h,r,color)=>{g.fillStyle=color;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill()};
+    const oval=(x,y,a,b,color,turn=0)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,a,b,turn,0,Math.PI*2);g.fill()};
+    // 写字：太长就缩小到 max 以内；返回实际宽度
+    const say=(s,x,y,px,{color=INK,align='left',font=d.font,bold=400,edge=0,max=1e4}={})=>{
+      g.font=`${bold} ${px}px ${font}`;const w=g.measureText(s).width;if(w>max){px*=max/w;g.font=`${bold} ${px}px ${font}`}
+      g.textAlign=align;g.textBaseline='middle';if(edge){g.lineJoin='round';g.lineWidth=edge;g.strokeStyle=INK;g.strokeText(s,x,y)}g.fillStyle=color;g.fillText(s,x,y);return Math.min(w,max)};
+    // 风景和仓鼠，位置和结算页一样
+    const vh=844,top=-6,base=top+vh*.914,D=756,left=(W-D)/2,sky=g.createLinearGradient(0,0,0,680);
+    sky.addColorStop(0,d.sky[0]);sky.addColorStop(1,d.sky[1]);g.fillStyle=d.land;g.fillRect(0,0,W,H);g.fillStyle=sky;g.fillRect(0,0,W,600);
+    if(d.sun)for(const[r,a]of[[104,'2e'],[82,'55'],[62,'ff']])oval(156,134,r,r,'#ffe45c'+a);
+    g.drawImage(P.scene,0,top,W,vh);oval(W/2,top+vh*.91,280,21,'#1d213066');g.drawImage(P.wheel,left,base-D,D,D);
+    if(d.fall)for(let i=0;i<26;i++){const x=(i*397+60)%W,y=(i*263+90)%860,s=9+i%4*3;if(d.snow)oval(x,y,s*.8,s*.8,'#fff');
+      else{g.save();g.translate(x,y);g.rotate(i*1.9);g.fillStyle=d.fall[i%d.fall.length];g.beginPath();g.moveTo(-s*1.3,0);g.quadraticCurveTo(0,-s*1.3,s*1.3,0);g.quadraticCurveTo(0,s*1.1,-s*1.3,0);g.fill();g.restore()}}
+    {const{w,h,x,y}=d.ham;g.drawImage(P.ham,left+x*D,base-(y+h)*D,w*D,h*D)} // 仓鼠最后画，花瓣和雪不会贴到脸上
+    say(d.title,W/2,842,94,{color:'#fff',align:'center',edge:18,max:890});
+    // 成绩牌：第一行是模式、圈数、纪录；下面左边传奇建筑，右边数据
+    box(48,908,984,305,36,INK+'26');box(48,900,984,305,36,CARD);
+    d.chips.forEach((s,i)=>{const two=d.chips.length>1,h=two?40:54,px=two?23:28,y=two?910+i*46:925;g.font=`400 ${px}px ${d.font}`;const w=g.measureText(s).width+px*1.3;box(72,y,w,h,14,i?'#33384a1f':INK);say(s,72+w/2,y+h/2+1,px,{color:i?INK:'#fff',align:'center'})});
+    say(d.ring,W/2,955,78,{align:'center',max:380});
+    if(d.fresh){g.font=`400 32px ${d.font}`;const w=g.measureText(d.fresh).width+40;box(1008-w,925,w,54,14,HOT);say(d.fresh,1008-w/2,953,32,{color:'#fff',align:'center'})}
+    else if(d.best)say(d.best,1008,953,27,{align:'right',max:270});
+    say(d.heading,76,1026,28,{max:480});
+    d.loot.forEach(({pic,n},i)=>{const x=76+i*162,y=1048,w=150,h=136,r=18;g.save();box(x,y,w,h,r,d.tint);g.clip();const k=Math.max(w,h);g.drawImage(pic,x+(w-k)/2,y+(h-k)/2,k,k);g.restore();
+      g.font=`400 26px ${d.font}`;const s='×'+n,q=g.measureText(s).width+20;box(x+w-q-6,y+h-42,q,36,11,INK);say(s,x+w-6-q/2,y+h-23,26,{color:'#fff',align:'center'})});
+    if(!d.loot.length)say(d.none,76,1100,28,{font:SANS,max:470});
+    const X=594,R=1008;g.font=`400 26px ${SANS}`;const lab=Math.max(...d.rows.map(r=>g.measureText(r.a).width));
+    d.rows.forEach(({a,b,pics=[],paws},i)=>{const y=1040+i*62;if(i){g.fillStyle='#33384a1f';g.fillRect(X,y-32,R-X,2)}
+      say(a,X,y,26,{font:SANS});let x=R;for(const p of[...pics].reverse()){const h=pics.length>1?50:56,w=h*p.width/p.height;x-=w;g.drawImage(p,x,y-h/2,w,h);x-=pics.length>1?2:0}
+      if(paws){x-=108;g.save();g.translate(x,y-22);for(const[a,b]of STEPS){g.save();g.translate(a,b);g.rotate(78*Math.PI/180);oval(0,3,5,4.4,'#b86d35');for(const[u,v,q]of TOES)oval(u,v,1.7,3,'#b86d35',q*Math.PI/180);g.restore()}g.restore()}
+      say(b,X+lab+14,y,34,{font:SANS,bold:800,max:x-(X+lab+14)-10})});
+    // 最下面：logo、挑战的话、二维码
+    g.drawImage(d.logo,46,1224,226,226*d.logo.naturalHeight/d.logo.naturalWidth);
+    say(d.dare,298,1290,58,{color:'#fff',edge:13,max:510});say(d.scan,300,1352,32,{max:500});
+    box(834,1226,198,198,20,INK+'26');box(834,1220,198,198,20,'#fff');g.fillStyle='#1c1a26';QR.forEach((r,y)=>r.forEach((v,x)=>{if(v==='1')g.fillRect(834+16.5+x*5|0,1220+16.5+y*5|0,5,5)}));
+    return c}
+  return{title,SKY,PAWS,poster}
 })();
