@@ -93,8 +93,9 @@ page=cut(page,'/* 素材音效：文件没加载好','const CLIPS=','/* 素材�
 page=cut(page,'const CLIPS={','function loadClips()',"const CLIPS=['grow','free','tap','press','suck'];audio.clips={};\n");
 page=cut(page,'function loadClips()','for(const k in CLIPS){',"function loadClips(){for(const k of CLIPS)SOUND.get(k).then(b=>audio.ac.decodeAudioData(b)).then(b=>audio.clips[k]=b).catch(e=>console.warn('音效没有加载成功',k,e))}\n");
 page=swap(page,'for(const k in CLIPS){','for(const k of CLIPS){');
-page=swap(page,"await(await fetch('music.mp3')).arrayBuffer()","await SOUND.get('music')");
-page=swap(page,'背景音乐是 music.mp3，','');
+page=cut(page,'// music.bin 是打乱过的','async function playMusic(){');
+page=swap(page,'await loadMusic()',"await SOUND.get('music')");
+page=swap(page,'背景音乐是 music.bin，','');
 // 分享：App 里用平台的分享面板和相册，网页上直接下载
 page=swap(page,"try{await Promise.race([document.fonts.load(","const code=TOY.qr();try{await Promise.race([document.fonts.load(");
 page=swap(page,'none:W.nolegend,dare:W.dare,','none:W.nolegend,dare:W.dare,qr:await code,');
@@ -112,11 +113,12 @@ $('save').onclick=()=>{if(!shot)return;if(TOY.can.save)TOY.save(shot.jpeg).then(
 lang=cut(lang,"hold:'长按图片保存',",'sharepic:',"saved:'已保存',unsaved:'没有存成',");
 
 /* ---------- 声音 ---------- */
-const mix=f=>{const b=Buffer.from(read(join(ROOT,f)));let k=b.length;for(let i=0;i<b.length;i++){k=Math.imul(k,1664525)+1013904223|0;b[i]^=k>>>24}return b.toString('base64')};
+// music.bin 在正式版里已经用同一种方法打乱过，直接用
+const mix=f=>{const b=Buffer.from(read(join(ROOT,f)));if(f.endsWith('.bin'))return b.toString('base64');let k=b.length;for(let i=0;i<b.length;i++){k=Math.imul(k,1664525)+1013904223|0;b[i]^=k>>>24}return b.toString('base64')};
 const pack=o=>Object.entries(o).map(([k,f])=>`SOUND_DATA.${k}="${mix(f)}";\n`).join('');
 
 const text={'lang.js':lang,'landmarks.js':landmarks,'results.js':results,'toy.js':mine('toy.js'),'sound.js':mine('sound.js'),
-  'sfx.js':pack({grow:'grow_final.mp3',free:'se_free.mp3',tap:'se_tap.mp3',press:'se_press.mp3',suck:'se_roll.mp3'}),'bgm.js':pack({music:'music.mp3'})};
+  'sfx.js':pack({grow:'grow_final.mp3',free:'se_free.mp3',tap:'se_tap.mp3',press:'se_press.mp3',suck:'se_roll.mp3'}),'bgm.js':pack({music:'music.bin'})};
 for(const f of['season.js','night.js','buildings.js','skins.js','three.min.js'])text[f]=main(f);
 const credits=main('credits.txt').split('\n').filter(l=>!/^(日文字体|ゲーム内)/.test(l)).join('\n').replace(' / ハム巻き','');
 
