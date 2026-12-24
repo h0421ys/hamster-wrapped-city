@@ -45,7 +45,6 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 .mode{position:relative;display:flex;gap:4px;padding:5px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 #33384a40;font:400 20px/1 var(--pop)}button.mode:hover{background:var(--card)}
 .flip{position:relative;display:flex;gap:10px;align-items:center;padding:6px 8px 6px 16px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 #33384a40;font:400 20px/1 var(--pop)}.flip:hover{background:var(--card)}
 .flip i{width:52px;height:30px;border-radius:15px;background:#33384a40;transition:background .15s}.flip i::before{content:"";display:block;width:24px;height:24px;margin:3px;border-radius:50%;background:#fff;transition:transform .15s}.flip[aria-checked=true] i{background:var(--hot)}.flip[aria-checked=true] i::before{transform:translateX(22px)}
-#board .mode{margin:0 auto 12px;background:#33384a14;box-shadow:none}
 .mode span{padding:10px 16px;border-radius:13px;opacity:.6}.mode[aria-checked=false] span:first-child,.mode[aria-checked=true] span:last-child{background:var(--hot);color:#fff;opacity:1}
 @keyframes sway{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg) translateY(7px)}}
 @keyframes blink{0%,58%{opacity:1}70%,88%{opacity:0}100%{opacity:1}}
@@ -57,7 +56,7 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #pilot{display:none;position:fixed;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));min-height:60px;touch-action:manipulation}body.run #pilot{display:flex}body.run #aim{bottom:calc(90px + env(safe-area-inset-bottom))}body.run.pilot #aim{display:none}
 #over{position:fixed;inset:0;display:grid;place-items:center;z-index:5;overflow:hidden}
 #over::before{content:"";position:absolute;inset:0;background:#ffffff70;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:show .35s;transition:opacity .4s .18s}
-#home,#album,#set{position:absolute;right:12px;top:12px;z-index:1;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 20px/1 var(--pop);padding:6px 18px}#over.out #home{opacity:0}#set{right:auto;left:12px}
+#home{flex:none;min-height:40px;background:var(--card);font:400 18px/1 var(--pop);padding:6px 16px}#album,#set{position:absolute;right:12px;top:12px;z-index:1;box-shadow:0 4px 0 #33384a40;background:var(--card);font:400 20px/1 var(--pop);padding:6px 18px}#set{right:auto;left:12px}
 /* 设置：每个选项一栏 .fold，点标题才展开，一次只开一栏；标题右边写着现在选的 */
 #prefs{position:fixed;inset:0;z-index:6;display:grid;place-items:start center;padding:12px;background:#33384a66;animation:show .2s;user-select:none;-webkit-user-select:none}
 #prefs>div{width:min(100%,380px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 20px;border:4px solid var(--ink)}
@@ -84,24 +83,43 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #shelf canvas{display:block;width:100%;aspect-ratio:1;border-radius:12px}
 #shelf b{display:block;font:400 20px/1.2 var(--pop);margin-top:8px}#shelf span{display:block;font-size:15px;line-height:1.4}#shelf .zero{opacity:.7}
 #start.in #sign{animation:drop .62s cubic-bezier(.3,1.35,.5,1),sway 3.6s .62s ease-in-out infinite}
-#board{position:relative;width:min(88vw,360px);padding:18px 22px 14px;text-align:center;border:4px solid var(--ink);animation:drop .62s cubic-bezier(.3,1.35,.5,1)}
+#board{position:relative;display:flex;flex-direction:column;width:min(calc(100vw - 20px),440px);height:min(calc(100dvh - 24px),900px);border:4px solid var(--ink);background:var(--sky);animation:drop .62s cubic-bezier(.3,1.35,.5,1)}
 #board>i{position:absolute;bottom:100%;width:8px;height:120vh;background:repeating-linear-gradient(24deg,#e9b978 0 7px,#c98f4e 7px 10px);border:2px solid var(--ink);box-sizing:content-box}
 #board>i:first-child{left:16%}#board>i:nth-child(2){right:16%}
-#board h2{font:400 46px/1.1 var(--pop);margin:2px 0}#board p{margin:0;font:400 18px/1.3 var(--pop)}
-#newbest{color:#fff;background:var(--hot);border-radius:10px;padding:2px 14px;width:max-content;margin:0 auto 4px!important}
-#cut{width:min(46vw,26vh,190px);display:block;margin:4px auto}
-#stats{margin:10px 0 14px}#stats div{display:flex;justify-content:space-between;padding:5px 2px;border-top:2px solid #33384a14}#stats dt{opacity:.8}#stats dd{margin:0;font-weight:700}
-#again{width:100%;min-height:54px;background:var(--hot);color:#fff;font:400 26px/1 var(--pop)}#again:hover{background:#f0573a}
+/* 结算牌：上面一条是模式和“首页”，中间可以上下滑，下面一条是“再卷一次”。背景跟着结束时的季节：--sky、--sky2 是天空，--land 是草地 */
+#board header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 6px}#kind{display:flex;flex-wrap:wrap;gap:6px;margin:0;font:400 18px/1 var(--pop)}#kind span{padding:9px 13px;border-radius:12px;background:var(--ink);color:#fff}#kind span+span{background:var(--card);color:var(--ink)}
+#sheet{position:relative;flex:1;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--land);user-select:none;-webkit-user-select:none}#sheet:focus-visible{outline-offset:-4px}
+#hero{position:relative;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2) 80%)}#hero::before{content:"";display:block;padding-top:78%}
+#hero.summer::after{content:"";position:absolute;left:8%;top:9%;width:12%;aspect-ratio:1;border-radius:50%;background:#ffe45c;box-shadow:0 0 0 8px #ffe45c55,0 0 0 18px #ffe45c2e}
+#hero>canvas{position:absolute;left:0;bottom:-1px;width:100%}#hero>canvas+i{position:absolute;left:24%;right:24%;bottom:6.5%;height:5%;border-radius:50%;background:#1d213066}
+#spin{position:absolute;z-index:1;left:15%;width:70%;bottom:8.6%;aspect-ratio:1}#spin>canvas{display:block;width:100%;height:100%;animation:roll 9s linear infinite}
+#spin>div{position:absolute;overflow:hidden}#spin>div canvas{display:block;height:100%;animation:trot .48s steps(8) infinite}
+@keyframes roll{to{transform:rotate(1turn)}}@keyframes trot{to{transform:translateX(-100%)}}
+#fall{position:absolute;inset:0;overflow:hidden;pointer-events:none}#fall i{position:absolute;top:-6%;left:var(--x);width:var(--s);height:var(--s);background:var(--c);border-radius:90% 10% 90% 30%;animation:fall var(--t) var(--d) linear infinite}#fall.winter i{border-radius:50%}
+@keyframes fall{to{top:104%;transform:translateX(60px) rotate(500deg)}}
+#info{position:relative;padding:0 12px 16px;text-align:center}
+#info h2,#info h3,#score{font:400 38px/1.12 var(--pop);margin:0;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-wrap:balance}#info h2:lang(ja){font-size:28px}
+#info>div{margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--card);box-shadow:0 4px 0 #33384a26}
+#score{font-size:32px;color:inherit;-webkit-text-stroke:0}#old{margin:2px 0 0;font:400 18px/1.3 var(--pop)}
+#newbest{color:#fff;background:var(--hot);border-radius:10px;padding:2px 14px;width:max-content;margin:4px auto 0;font:400 18px/1.4 var(--pop)}
+#info h3{color:inherit;-webkit-text-stroke:0;font-size:21px;text-align:left}#loot{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#loot li{position:relative}#loot canvas{display:block;width:100%;aspect-ratio:1.12;object-fit:cover;border-radius:12px}
+#loot b{position:absolute;right:4px;bottom:4px;padding:3px 8px;border-radius:9px;background:var(--ink);color:#fff;font:400 18px/1 var(--pop)}#noloot{margin:6px 0 0;text-align:left;font-size:16px}
+#info dl{margin:0}#info dl div{display:flex;align-items:center;min-height:68px;gap:8px}#info dl div+div{border-top:2px solid #33384a14}#info dl p{margin:0;flex:1;text-align:left}#info dt{font-size:16px;line-height:1.3}#info dd{margin:0;font-size:23px;line-height:1.25;font-weight:800;white-space:nowrap}
+#info dl span{display:flex;align-items:center;justify-content:flex-end;gap:4px}#info dl canvas{display:block;height:58px;width:auto}#info dl .wide canvas{height:64px}.paws{height:44px;fill:#b86d35}
+#foot{display:flex;gap:8px;padding:8px;background:var(--card);border-radius:0 0 13px 13px}#foot .mode{flex:none;background:#33384a14;box-shadow:none;font-size:16px;align-items:center}#foot .mode span{padding:12px 9px}
+#again{flex:1;min-height:54px;padding:6px;white-space:nowrap;background:var(--hot);color:#fff;font:400 24px/1 var(--pop)}#again:lang(ja){font-size:19px}#again:hover{background:#f0573a}
 @keyframes drop{0%{transform:translateY(-130vh)}100%{transform:none}}@keyframes show{0%{opacity:0}}
 #over.out{pointer-events:none}#over.out::before{opacity:0}#over.out #board{animation:pull .62s cubic-bezier(.45,0,.85,.45) forwards}
 body.menu #end,body.menu #aim,body.menu #pilot,body.menu #speed,body.menu #hud,body.menu .tag,body.menu #tip,body.menu #toast{visibility:hidden}
-@media(prefers-reduced-motion:reduce){#sign,#go,#board{animation:none}}
+@media(prefers-reduced-motion:reduce){#sign,#go,#board,#spin canvas{animation:none!important}#fall{display:none}}
 /* 电脑上窗口不够高时缩小 logo，免得最下面的玩法说明压到限时开关 */
 @media(min-width:600px) and (max-height:860px){#sign{width:46vh}}
 /* 矮屏幕：结算牌收紧；手机横放时左右两栏 */
-@media(max-height:680px){#home,#album,#set{right:6px;top:6px;padding:6px 10px;font-size:18px}#set{right:auto;left:6px}#board{margin-top:24px}#start{gap:12px;padding-bottom:44px}#sign{width:min(76vw,44vh)}#board{padding:10px 20px}#board h2{font-size:36px}#cut{width:min(34vw,18vh,130px)}#stats{margin:6px 0 10px}#stats div{padding:2px}}
+@media(max-height:680px){#album,#set{right:6px;top:6px;padding:6px 10px;font-size:18px}#set{right:auto;left:6px}#start{gap:12px;padding-bottom:44px}#sign{width:min(76vw,44vh)}}
 @media(max-height:480px){#start{gap:8px;padding-bottom:34px}#sign{width:min(60vw,46vh)}#go{font-size:34px;-webkit-text-stroke-width:7px}#how{bottom:calc(8px + env(safe-area-inset-bottom))}#best{min-height:0;font-size:17px}#start .mode,.flip{font-size:17px;min-height:38px;padding-top:3px;padding-bottom:3px}#start .mode span{padding:8px 14px}
-#home,#album,#set{right:4px;padding:6px;font-size:17px}#set{right:auto;left:4px}#book{gap:6px;padding-top:6px}#book h2{font-size:24px}#board{margin-top:0;width:min(calc(100vw - 116px),620px);display:grid;grid-template-columns:1fr 1.3fr;column-gap:22px;align-items:center}#board>:not(i){grid-column:1}#board>#stats,#board>.mode,#board>#again{grid-column:2}#stats{grid-row:1/4}#board>.mode{grid-row:4}#again{grid-row:5}#cut{width:min(24vw,40vh)}}
+#album,#set{right:4px;padding:6px;font-size:17px}#set{right:auto;left:4px}#book{gap:6px;padding-top:6px}#book h2{font-size:24px}
+#board{width:min(calc(100vw - 20px),760px);height:calc(100dvh - 12px)}#board header{padding:5px 8px 4px}#sheet{display:grid;grid-template-columns:1fr 1.15fr;align-items:start}#hero{position:sticky;top:0;height:100%;max-height:calc(100dvh - 130px)}#hero::before{padding:0;height:100%}#info{padding-top:8px}#spin{width:auto;height:78%;left:50%;transform:translateX(-50%)}#foot{padding:5px 8px}#again{min-height:44px}}
+@media(max-width:350px){#foot .mode{font-size:14px}#foot .mode span{padding:12px 6px}#again{font-size:20px}#again:lang(ja){font-size:15px}#info h2{font-size:32px}#info dl canvas{height:46px}#info dd{font-size:22px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -113,8 +131,10 @@ body.menu #end,body.menu #aim,body.menu #pilot,body.menu #speed,body.menu #hud,b
 <button id="end" data-t="end">结束</button>
 <button id="aim" data-t="aim">校准</button>
 <button id="pilot" class="flip" type="button" role="switch" aria-checked="false"><span data-t="pilot">自动寻路</span><i></i></button>
-<section id="over" hidden data-l="results" aria-label="结算"><button id="home" data-t="home">首页</button><div id="board" class="card"><i></i><i></i>
-<p id="newbest" data-t="newbest">新纪录！</p><svg id="cut" viewBox="-46 -46 92 92" aria-hidden="true"></svg><h2 id="top"></h2><p id="old"></p><dl id="stats"></dl><button class="mode" type="button" role="switch" aria-checked="false" data-l="run" aria-label="运动模式"><span data-t="normal">普通模式</span><span data-t="run">运动模式</span></button><button id="again" data-t="again">再卷一次</button></div></section>
+<section id="over" hidden data-l="results" aria-label="结算"><div id="board" class="card"><i></i><i></i>
+<header><p id="kind"></p><button id="home" data-t="home">首页</button></header>
+<div id="sheet" tabindex="0"><div id="hero"></div><div id="fall" aria-hidden="true"></div><div id="info"></div></div>
+<div id="foot"><button class="mode" type="button" role="switch" aria-checked="false" data-l="run" aria-label="运动模式"><span data-t="normal">普通模式</span><span data-t="run">运动模式</span></button><button id="again" data-t="again">再卷一次</button></div></div></section>
 <div id="start" role="button" tabindex="0"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><button class="mode" type="button" role="switch" aria-checked="false" data-l="run" aria-label="运动模式"><span data-t="normal">普通模式</span><span data-t="run">运动模式</span></button><p id="best"></p><button id="timed" class="flip" type="button" role="switch" aria-checked="false"><span data-t="timed">限时 3 分钟</span><i></i></button><p id="how"></p><button id="set" type="button" data-t="settings">设置</button><button id="album" type="button" data-t="album">图鉴</button></div>
 <section id="book" role="dialog" aria-modal="true" data-l="book" aria-label="建筑图鉴" hidden><header><h2 data-t="book">建筑图鉴</h2><button id="shut" type="button" data-t="back">返回</button></header><div id="tabs" role="tablist"><button id="common" type="button" data-t="common" role="tab" aria-controls="shelf">普通建筑</button><button id="legend" type="button" data-t="legend" role="tab" aria-controls="shelf">传奇建筑</button></div><p id="tally"></p><ul id="shelf" tabindex="0" data-l="shelf" aria-label="建筑列表"></ul></section>
 <section id="prefs" role="dialog" aria-modal="true" data-l="settings" aria-label="设置" hidden><div class="card"><header><h2 data-t="settings">设置</h2><button id="done" type="button" data-t="back">返回</button></header>
@@ -123,7 +143,7 @@ body.menu #end,body.menu #aim,body.menu #pilot,body.menu #speed,body.menu #hud,b
 <section class="fold"><h3><button type="button" aria-expanded="false" aria-controls="rims"><span><span data-t="wheel">滚轮</span></span><small></small><i aria-hidden="true"></i></button></h3><div id="rims" class="skins" hidden></div></section>
 <section class="fold"><h3><button type="button" aria-expanded="false" aria-controls="langs"><span><b aria-hidden="true">🌐</b><span data-t="language">语言</span></span><small></small><i aria-hidden="true"></i></button></h3><div id="langs" class="pick" hidden></div></section></div></section>
 <div id="tip" class="card"> <i id="bar"></i></div>
-<script src="lang.js?v=5"></script>
+<script src="lang.js?v=6"></script>
 <script>
 LANG.start();
 // 游戏没能跑起来时，在开始界面上说明原因，不让玩家对着没反应的按钮干等
@@ -138,6 +158,7 @@ addEventListener('error',()=>{if(window.game)return;const g=document.getElementB
 <script src="landmarks.js"></script>
 <script src="buildings.js"></script>
 <script src="skins.js"></script>
+<script src="results.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id), T3=window.THREE;
@@ -649,7 +670,7 @@ function fight(){
     const gap=a.power-b.power,t=a.r/(a.r+b.r);b.x+=nx*over*t;b.z+=nz*over*t;a.x-=nx*over*(1-t);a.z-=nz*over*(1-t);
     if(a.hit||b.hit)continue;a.hit=b.hit=.7;const mine=a===me||b===me,ru=mine?me.rush:0;if(mine)snd('hit');puff((a.x+b.x)/2,a.r*.6,(a.z+b.z)/2,'#ffd573',10,a.g);
     if(gap>=GAP2&&b.n>2&&!b.safe)b.stick(a);
-    else if(gap>=GAP1){b.fly(nx,nz,9+Math.min(gap,5)*6,ru);b.lose(b.safe?0:2);a.v*=.75;a.pop=.4;if(b===me){toast(LANG.t.hit(nameOf(a.name)))}else if(a===me){a.st.fly++;toast(LANG.t.hitting(nameOf(b.name)))}yell(b)}
+    else if(gap>=GAP1){b.fly(nx,nz,9+Math.min(gap,5)*6,ru);b.lose(b.safe?0:2);a.v*=.75;a.pop=.4;if(b===me){toast(LANG.t.hit(nameOf(a.name)))}else if(a===me){a.st.fly++;a.st.hits[b.name]=(a.st.hits[b.name]||0)+1;toast(LANG.t.hitting(nameOf(b.name)))}yell(b)}
     else{b.fly(nx,nz,9,ru);a.fly(-nx,-nz,9,ru);a.lose(1);b.lose(1);if(mine){toast(LANG.t.draw)}yell(a,.6);yell(b,.6)}
     if(mine)me.rush*=b===me?0:.6}}
 // 离太远的电脑仓鼠换到画面外的路口重新出现，圈数跟玩家接近
@@ -671,7 +692,7 @@ let auto=0,paused=true,opening=false;
 function reset(n=1){
   hour=DAWN;year=first=SPRING<0?Math.floor(Math.random()*4):SPRING;seen.x=undefined; // 每一局都从早上开始，季节随机
   for(const w of[me,...rivals])if(w.host){w.host=null;scene.add(w.rig);w.rig.scale.set(1,1,1)}
-  me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset();pilot.reset()}me.going=false;me.face=null;me.st={auto:guide.on,kinds:{},homes:0,vmax:0,moved:false,crush:0,fly:0,time:0,top:n};best=me.st.best0=+store.get(bestKey())||0;items=[];cells.clear();bag=[];salt=Math.floor(Math.random()*1e9);seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
+  me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset();pilot.reset()}me.going=false;me.face=null;me.st={auto:guide.on,kinds:{},homes:0,vmax:0,moved:false,crush:0,fly:0,hits:{},steps:0,time:0,top:n};best=me.st.best0=+store.get(bestKey())||0;items=[];cells.clear();bag=[];salt=Math.floor(Math.random()*1e9);seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
   wheels.slice(1).forEach((w,i)=>w.build(n<3?1:Math.max(1,n+[-2,0,1][i]),-10+[26,-24,8][i]*me.g,9.5+[-PZ,PZ,2*PZ][i]*Math.ceil(me.g)));
   stream(true);if(n===1){put('seed',-3,9.5);put('cone',1,9.7);put('seed',5,9.3);put('cone',9,9.5)}
   if(paused)dirty=3;tip('');$('toast').style.opacity=0;hud();kmh=0;countdown()}
@@ -708,11 +729,59 @@ for(const b of modeBtns)b.onclick=e=>{e.stopPropagation();setMode(mode==='run'?'
 /* ---------- 结束和结算 ---------- */
 let over=false;
 function endGame(){
-  if(paused||over)return;paused=over=true;awake(false);const S=me.st,W=LANG.t,k=Object.entries(S.kinds).sort((a,b)=>b[1]-a[1])[0],m=Math.floor(S.time/60),c=Math.floor(S.time%60);
-  document.body.classList.add('menu');if(audio.ac)audio.rg.gain.setTargetAtTime(0,audio.ac.currentTime,.05);
-  $('cut').innerHTML=$('ring').innerHTML;$('top').textContent=LANG.t.ring(S.top);$('newbest').hidden=!(S.top>S.best0&&S.top>1);$('old').textContent=LANG.t.best(Math.max(best,S.top));$('old').hidden=!$('newbest').hidden;
-  $('stats').innerHTML=[[W.top,`${Math.round(S.vmax)} km/h`],[W.homes,W.homesN(S.homes)],[W.most,k?`${nameOf(k[0])} ×${k[1]}`:W.none],...(mode==='run'?[]:[[W.crush,W.times(S.crush)],[W.fly,W.times(S.fly)]]),...(timed?[]:[[W.time,W.clock(m,c)]])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-  $('over').className='';$('over').hidden=false;snd('squash');setTimeout(()=>$('again').focus({preventScroll:true}),50)}
+  if(paused||over)return;paused=over=true;awake(false);document.body.classList.add('menu');if(audio.ac)audio.rg.gain.setTargetAtTime(0,audio.ac.currentTime,.05);
+  settle();$('over').className='';$('over').hidden=false;$('sheet').scrollTop=0;snd('squash');setTimeout(()=>$('again').focus({preventScroll:true}),50)}
+/* 结算页：从上到下是仓鼠踩滚轮、称号、纪录、传奇建筑、数据 */
+const tag=(name,props={},...kids)=>{const e=Object.assign(document.createElement(name),props);e.append(...kids);return e};
+function settle(){
+  const S=me.st,W=LANG.t,run=mode==='run',season=SEASON.LIST[Math.floor(year)%4],by=(a,b)=>S.kinds[b]-S.kinds[a];
+  const legends=Object.keys(S.kinds).filter(k=>KIND[k].from).sort((a,b)=>KIND[b].from-KIND[a].from),common=Object.keys(S.kinds).filter(k=>KIND[k].need>1&&!KIND[k].from&&k!=='court'&&k!=='pool').sort(by);
+  const foe=run?null:rivals.filter(w=>S.hits[w.name]).sort((a,b)=>S.hits[b.name]-S.hits[a.name])[0];
+  const big=heroShots(season),minis=common.slice(0,3);
+  miniShots(minis,foe);const miss=legends.filter(k=>!photos[k]);if(miss.length)shoot(miss.map(albumShot));
+  $('kind').replaceChildren(...[run?W.run:W.normal,...(timed?[W.timed]:[])].map(s=>tag('span',{textContent:s})));
+  // 季节背景
+  const sky=RESULTS.SKY[season.id],B=$('board').style;B.setProperty('--sky',sky.sky[0]);B.setProperty('--sky2',sky.sky[1]);B.setProperty('--land',big.land);
+  $('fall').className=season.id;$('fall').replaceChildren(...(sky.fall?Array.from({length:22},(_,i)=>{const e=tag('i'),R=Math.random,t=9+R()*8;for(const[k,v]of[['x',`${(i*37%100)-6}%`],['s',`${season.id==='winter'?5+R()*6:8+R()*7}px`],['c',sky.fall[i%sky.fall.length]],['t',`${t}s`],['d',`${-R()*t}s`]])e.style.setProperty('--'+k,v);return e}):[]));
+  const ham=tag('div',{},photos.trot);Object.assign(ham.style,big.at);
+  $('hero').className=season.id;$('hero').replaceChildren(photos.scene,tag('i'),tag('div',{id:'spin'},photos.rolling,ham));
+  // 称号和纪录
+  const[t,k]=RESULTS.title(S,run,legends,common),fresh=S.top>S.best0&&S.top>1,gap=S.best0-S.top;
+  const row=(a,b,...pics)=>tag('div',{className:pics.length===1?'wide':''},tag('p',{},tag('dt',{textContent:a}),tag('dd',{textContent:b})),tag('span',{},...pics));
+  const paws=tag('span');paws.innerHTML=RESULTS.PAWS;
+  $('info').replaceChildren(tag('h2',{textContent:W.titles[t](k&&nameOf(k))}),
+    tag('div',{},tag('p',{id:'score',textContent:W.ring(S.top)}),fresh?tag('p',{id:'newbest',textContent:W.newbest}):S.best0>1?tag('p',{id:'old',textContent:gap?W.ago(gap):W.tied}):''),
+    tag('div',{},tag('h3',{textContent:W.legend}),legends.length?tag('ul',{id:'loot'},...legends.map(k=>{const c=copy(k),li=tag('li',{},c,tag('b',{textContent:'×'+S.kinds[k]}));c.setAttribute('role','img');c.removeAttribute('aria-hidden');c.setAttribute('aria-label',nameOf(k));return li})):tag('p',{id:'noloot',textContent:W.nolegend})),
+    tag('div',{},tag('dl',{},row(W.homes,W.homesN(S.homes),...minis.map(k=>photos['mini-'+k])),row(W.top,`${Math.round(S.vmax)} km/h`,photos.dash),run?row(W.steps,W.stepsN(Math.round(S.steps)),paws.firstChild):row(W.fly,W.times(S.fly),...(foe?[photos.dizzy]:[])))))}
+const copy=id=>{const a=photos[id],c=tag('canvas',{width:a.width,height:a.height});c.setAttribute('aria-hidden','true');c.getContext('2d').drawImage(a,0,0);return c};
+// 仓鼠跑步的一个动作：p 是步子走到哪（弧度）
+function stride(look,p,amp=1.05){const h=hamster(look),U=h.userData;U.legs.forEach((l,i)=>l.rotation.z=Math.sin(p+(i===0||i===3?0:Math.PI))*amp);U.body.position.y=.02+Math.abs(Math.sin(p))*.05;h.rotation.z=.08;return h}
+// 最上面的大图，让人一眼看清选的皮肤：风景一张、空滚轮一张（网页里慢慢转）、仓鼠跑步 8 个动作连成一条
+function heroShots(season){
+  const F=HUB*1.16,box=[-1.25,1.25,-.3,1.75],wheel=mesh(hubGeo(me.c,me.c2,skin.wheel));
+  const run=Array.from({length:8},(_,i)=>({id:'trot'+i,o:stride(skin.ham,i/8*TAU),frame:box,W:300,H:246}));
+  shoot([{id:'rolling',o:wheel,frame:[-F,F,-F,F],W:640,H:640},...run].map(q=>({look:[0,0],...q,flat:true})),8);
+  const strip=photos.trot||=tag('canvas');strip.width=2400;strip.height=246;const x=strip.getContext('2d');run.forEach((r,i)=>x.drawImage(photos[r.id],i*300,0));
+  // 风景：远山、草地、马路，颜色和积雪都用结束时的季节。店和树只放在滚轮挡不到、画面也切不到的地方：滚轮占 x 从 -7.6 到 7.6，画面到 ±11
+  SEASON.set(Math.floor(year),Math.floor(year));const set=new T3.Group(),many=(g,list,cast=true)=>{const o=new T3.InstancedMesh(g,mat,list.length);o.castShadow=cast;o.receiveShadow=true;o.frustumCulled=false;list.forEach(([x,y,z,s=1],i)=>o.setMatrixAt(i,new T3.Matrix4().makeScale(s,s,s).setPosition(x,y,z)));set.add(o)},one=(m,cast)=>many(m.geo(),[[0,0,0]],cast);
+  const land=new Model().tag('grass');for(const[z,d]of[[-6,9],[13,17]])land.add(new T3.BoxGeometry(40,.4,d),'#b8e56c',v=>{v.y-=.2;v.z+=z});for(const[x,w,h]of[[-9.5,7.5,3.2],[-2.6,6.5,4],[4.4,7,3.3],[11.5,6.5,4.2]])land.blob(x,-.6,-13.5,w,h,3,'#b8e56c',2);one(land,false);
+  const road=new Model().tag('road');road.add(new T3.BoxGeometry(40,.4,6),'#4d5266',v=>{v.y-=.2;v.z+=1.5});for(let i=-5;i<=5;i++)road.add(new T3.BoxGeometry(1.2,.4,.2),'#8f95ab',v=>{v.x+=i*2.4;v.y-=.19;v.z+=1.5});one(road,false);
+  many(KIND.icecream.geos[0].clone(),[[-9.25,0,-4.4,.74]]);many(KIND.donut.geos[0].clone(),[[9.25,0,-4.4,.7]]);
+  [[[-3.9,2.95,-12.6,.75],[-9.9,0,6.6,.95]],[[-2.5,3.2,-12.6,.95],[9.9,0,6.6,.95]],[[4.2,2.3,-12.6,.85]]].forEach((l,v)=>many(KIND.tree.geos[v].clone(),l));
+  const cloud=new Model();for(const[x,y,k]of season.id==='summer'?[[8.4,8,1]]:[[-8.3,7.4,1],[8.6,8.2,.85]])for(const[a,b,r]of[[-1.15,0,.62],[-.2,.25,.95],[.85,.05,.7]])cloud.blob(x+a*k,y+b*k,-14,r*k*1.15,r*k*.85,r*k,'#ffffff');one(cloud,false);
+  shoot([{id:'scene',o:set,frame:[-11,11,-2.9,14.3],look:[0,20],snow:season.snow,W:880,H:688}],22);
+  const p=photos.scene.getContext('2d').getImageData(440,682,1,1).data,w=2.5/(2*F)*100,h=2.05/(2*F)*100;
+  return{land:`rgb(${p[0]},${p[1]},${p[2]})`,at:{width:w+'%',left:50-w/2+'%',height:h+'%',bottom:50-(HUB-.1+.3)/(2*F)*100+'%'}}}
+// 数据后面的小模型：卷得最多的楼、跑出火星的仓鼠、撞晕的对手
+function miniShots(homes,foe){
+  const dash=new T3.Group(),h=stride(skin.ham,1.2,1.15);h.rotation.y=-.12;dash.add(h);const fire=skin.wheel.fire||['#fff3b0','#ffd23f','#ff9a2e','#ff5a2a'],m=new Model();
+  [[-.5,.06,.4,.3,0],[-.85,.2,.5,.34,1],[-1.15,.08,.3,.3,1],[-1.3,.42,.45,.3,2],[-1.6,.2,.5,.28,2],[-1.05,.62,.4,.22,2],[-1.95,.5,.4,.22,3],[-2.1,.14,.3,.24,3],[-1.7,.8,.4,.18,3]].forEach(([x,y,z,l,c],i)=>{const a=-.15-.5*(y/1.1);m.lit(.7).add(new T3.BoxGeometry(l,.1,.1),fire[c],v=>{const u=v.x*Math.cos(a)-v.y*Math.sin(a),w=v.x*Math.sin(a)+v.y*Math.cos(a);v.set(x+u,y+w,v.z+z)})});dash.add(mesh(m.geo()));
+  const list=[{id:'dash',o:dash,look:[.1,14],W:260,H:150}];
+  if(foe){const[fur,dark]=foe.fur,out=new T3.Group(),cross=(m,z)=>{for(const a of[.8,-.8])m.add(new T3.BoxGeometry(.24,.055,.05),'#1c1a26',v=>{const x=v.x*Math.cos(a)-v.y*Math.sin(a),y=v.x*Math.sin(a)+v.y*Math.cos(a);v.set(.71+x,.62+y,z*.33+v.z)})};
+    const b=hamster({...SKINS.ham(),fur,dark,ear:fur,leg:fur,more:m=>{for(const z of[-1,1]){m.blob(.7,.62,z*.24,.12,.13,.08,fur);cross(m,z)}}});b.rotation.set(-Math.PI/2,0,0);b.position.set(.55,.47*1.45,.55);b.scale.setScalar(1.45);const hold=new T3.Group();hold.add(b);hold.rotation.y=.25;
+    const w=mesh(hubGeo(foe.c,foe.c2));w.rotation.x=-Math.PI/2+.22;w.position.set(-1.35,1.02,-1.7);
+    const s=new Model();[[1.35,2,.6],[1.85,2.2,.3],[2.3,1.9,.7]].forEach(([x,y,z])=>s.lit(.6).add(new T3.OctahedronGeometry(.2),'#ffd23f',v=>v.set(v.x+x,v.y+y,v.z+z)));out.add(hold,w,mesh(s.geo()));list.push({id:'dizzy',o:out,W:260,H:150})}
+  shoot([...homes.map(k=>({id:'mini-'+k,o:mesh(KIND[k].geos[0].clone()),W:150,H:150})),...list],20)}
 function again(){
   if(!over||opening)return;opening=true;initAudio();awake();$('over').className='out';setTimeout(()=>snd('pull'),130);reset(1);
   setTimeout(()=>{over=paused=false;last=performance.now();document.body.classList.remove('menu');$('c').focus({preventScroll:true})},470);
@@ -732,22 +801,30 @@ const photos={};
 // 用游戏自己的模型拍照：借主画布画小图，拍完马上还原，玩家看不到
 // 每张：id 存到 photos 里的名字，o 模型，bg 底色，pad 留白；room 是场景大小，小模型用小的，影子才清楚
 let studio=null;
+// 不给 bg 就拍成透明底；look 是镜头的 [左右转, 俯视角度]，frame 是固定取景 [左, 右, 下, 上]，flat 用正面平光、不要影子，snow 是积雪
 function shoot(shots,room=20,W=264,H=W){
   if(!studio){const set=new T3.Scene(),lens=new T3.OrthographicCamera(-1,1,1,-1,1,400),lamp=new T3.DirectionalLight('#fff4dc',.72),floor=new T3.Mesh(new T3.PlaneGeometry(200,200),new T3.MeshLambertMaterial());
     lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.bias=-.0015;floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;set.add(new T3.HemisphereLight('#ffffff','#b9b4d8',.62),lamp,floor);studio={set,lens,lamp,floor}}
-  const{set,lens,lamp,floor}=studio,p=32*Math.PI/180,to=new T3.Vector3(Math.sin(YAW+.12)*Math.cos(p),Math.sin(p),Math.cos(YAW+.12)*Math.cos(p)),k=room/20;
-  Object.assign(lamp.shadow.camera,{left:-room,right:room,top:room,bottom:-room,near:.5*k,far:160*k});lamp.shadow.camera.updateProjectionMatrix();lamp.position.set(-26*k,48*k,30*k);
-  NIGHT.U.night.value=SEASON.U.snow.value=0; // 图鉴里都是白天、没有积雪的样子
-  R3.setPixelRatio(1);R3.setSize(W,H,false);
-  lens.position.copy(to).multiplyScalar(200);lens.lookAt(0,0,0);lens.updateMatrixWorld();
-  for(const{id,o,bg,pad=1.12}of shots){const c=col(bg);set.background=c;floor.material.color.copy(c);set.add(o);o.updateMatrixWorld(true);const v=new T3.Vector3(),lo=[1e9,1e9],hi=[-1e9,-1e9];
+  const{set,lens,lamp,floor}=studio,k=room/20;
+  Object.assign(lamp.shadow.camera,{left:-room,right:room,top:room,bottom:-room,near:.5*k,far:160*k});lamp.shadow.camera.updateProjectionMatrix();
+  NIGHT.U.night.value=0; // 图鉴里都是白天、没有积雪的样子
+  R3.setPixelRatio(1);
+  const each=({id,o,bg,pad=1.12,look:[yaw,tilt]=[YAW+.12,32],frame,flat,snow=0},W,H)=>{
+    const p=tilt*Math.PI/180;R3.setSize(W,H,false);lens.position.set(Math.sin(yaw)*Math.cos(p),Math.sin(p),Math.cos(yaw)*Math.cos(p)).multiplyScalar(200);lens.lookAt(0,0,0);lens.updateMatrixWorld();
+    lamp.castShadow=!flat;lamp.position.set(...(flat?[0,20,60]:[-26,48,30])).multiplyScalar(k);SEASON.U.snow.value=snow;floor.visible=!!bg;const c=col(bg||'#000000');set.background=c;floor.material.color.copy(c);set.add(o);o.updateMatrixWorld(true);const v=new T3.Vector3(),lo=[1e9,1e9],hi=[-1e9,-1e9];
     o.traverseVisible(q=>{const P=q.geometry?.attributes.position;if(P)for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(q.matrixWorld).applyMatrix4(lens.matrixWorldInverse);lo[0]=Math.min(lo[0],v.x);hi[0]=Math.max(hi[0],v.x);lo[1]=Math.min(lo[1],v.y);hi[1]=Math.max(hi[1],v.y)}});
-    const x=(lo[0]+hi[0])/2,y=(lo[1]+hi[1])/2,h=Math.max((hi[0]-lo[0])*H/W,hi[1]-lo[1])*pad/2,w=h*W/H;lens.left=x-w;lens.right=x+w;lens.top=y+h;lens.bottom=y-h;lens.updateProjectionMatrix();R3.render(set,lens);
-    const q=photos[id]||=document.createElement('canvas');q.width=W;q.height=H;q.setAttribute('aria-hidden','true');q.getContext('2d').drawImage(R3.domElement,0,0);set.remove(o);o.traverse(m=>m.geometry?.dispose())}
+    const x=(lo[0]+hi[0])/2,y=(lo[1]+hi[1])/2,h=Math.max((hi[0]-lo[0])*H/W,hi[1]-lo[1])*pad/2,w=h*W/H;[lens.left,lens.right,lens.bottom,lens.top]=frame||[x-w,x+w,y-h,y+h];lens.updateProjectionMatrix();R3.render(set,lens);
+    const q=photos[id]||=document.createElement('canvas');q.width=W;q.height=H;q.setAttribute('aria-hidden','true');const g=q.getContext('2d',{willReadFrequently:!bg});g.drawImage(R3.domElement,0,0);
+    if(!bg){ // 黑底、白底各拍一次，两张的差就是透明度，边缘也干净
+      const A=g.getImageData(0,0,W,H),a=A.data;set.background=col('#ffffff');R3.render(set,lens);g.drawImage(R3.domElement,0,0);const b=g.getImageData(0,0,W,H).data;
+      for(let i=0;i<a.length;i+=4){const t=255-Math.max(0,b[i]-a[i],b[i+1]-a[i+1],b[i+2]-a[i+2]);a[i+3]=t;if(t)for(let j=0;j<3;j++)a[i+j]=Math.min(255,a[i+j]*255/t)}g.putImageData(A,0,0)}
+    set.remove(o);o.traverse(m=>m.geometry?.dispose())};
+  for(const s of shots)each(s,s.W||W,s.H||H);
   if(lamp.shadow.map){lamp.shadow.map.dispose();lamp.shadow.map=null}
   R3.setPixelRatio(ratio);size();view(0);draw()}
+const albumShot=k=>({id:k,o:mesh(KIND[k].geos[0].clone()),bg:KIND[k].from?'#d9c8f5':'#cdeaf7'});
 function shelf(legend){
-  const keys=Object.keys(KIND).filter(k=>KIND[k].need>1&&!!KIND[k].from===legend).sort((a,b)=>(KIND[a].from||KIND[a].need)-(KIND[b].from||KIND[b].need)),miss=keys.filter(k=>!photos[k]);if(miss.length)shoot(miss.map(k=>({id:k,o:mesh(KIND[k].geos[0].clone()),bg:KIND[k].from?'#d9c8f5':'#cdeaf7'})));
+  const keys=Object.keys(KIND).filter(k=>KIND[k].need>1&&!!KIND[k].from===legend).sort((a,b)=>(KIND[a].from||KIND[a].need)-(KIND[b].from||KIND[b].need)),miss=keys.filter(k=>!photos[k]);if(miss.length)shoot(miss.map(albumShot));
   $('common').setAttribute('aria-selected',!legend);$('legend').setAttribute('aria-selected',legend);
   $('tally').textContent=LANG.t.tally(keys.filter(k=>rolled[k]).length,keys.length,keys.reduce((n,k)=>n+(rolled[k]||0),0));
   $('shelf').replaceChildren(...keys.map(k=>{const K=KIND[k],li=document.createElement('li'),n=rolled[k]||0,add=(t,s,c)=>{const e=document.createElement(t);e.textContent=s;if(c)e.className=c;li.append(e)};li.append(photos[k]);add('b',nameOf(k));add('span',LANG.t.rolled(n),n?'':'zero');add('span',LANG.t.from(K.from||K.need),'zero');return li}));$('shelf').scrollTop=0}
@@ -959,7 +1036,7 @@ function speedo(dt){kmh+=((me.host?0:Math.abs(me.v)*3.6)-kmh)*Math.min(1,dt*8);m
 /* ---------- 主循环 ---------- */
 const ray=new T3.Ray(),bx=new T3.Box3(),hit=new T3.Vector3(),camDir=new T3.Vector3();
 function step(dt){
-  const S=me.st;if(S.moved||=Math.abs(me.v)>.5)S.time+=dt;
+  const S=me.st;if(S.moved||=Math.abs(me.v)>.5)S.time+=dt;if(jogging())S.steps+=legs.cad.get(performance.now())*dt/60; // 步数按步频累加
   for(const it of items){it.x+=it.vx*dt;it.s=1;it.shake=Math.max(0,it.shake-dt*2);it.rz=it.shake?Math.sin(it.shake*25)*.03*it.shake:0}
   for(const w of wheels)if(!w.host)w.step(dt);for(const w of wheels)if(w.host)w.step(dt);
   hour=(hour+dt/NIGHT.DAY)%1;const was=Math.floor(year);year+=dt/SEASON.LONG;if(Math.floor(year)>was)toast(LANG.t.season(LANG.t.seasons[SEASON.LIST[Math.floor(year)%4].id]));
@@ -993,7 +1070,7 @@ reset(T?clamp(+T[1],1,40):1);relang();if(/[?&]mode=run\b/.test(location.search))
 (async()=>{try{
   const r=await fetch(location.pathname,{cache:'no-cache'}),now=Date.parse(r.headers.get('last-modified')),mine=Date.parse(document.lastModified);
   if(!r.ok||!(now>mine+1000)||sessionStorage.getItem('updated')===String(now))return;
-  await r.text();await Promise.all(['lang.js?v=5','skins.js','cadence.js?v=2','facing.js?v=2','pilot.js','night.js?v=2','season.js?v=3','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
+  await r.text();await Promise.all(['lang.js?v=6','results.js','skins.js','cadence.js?v=2','facing.js?v=2','pilot.js','night.js?v=2','season.js?v=3','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
   if(paused&&!opening&&!over&&$('book').hidden&&$('prefs').hidden){sessionStorage.setItem('updated',now);location.reload()}
 }catch(e){}})();
 // 弯曲用的模型趁空闲一个一个提前做好，不等卷到的那一刻才做，免得顿一下；灯光着色器也先编译好
