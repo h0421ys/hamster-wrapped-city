@@ -54,15 +54,16 @@ const RESULTS=(()=>{
     const ringW=say(d.ring,W/2,818,90,{align:'center',max:350});
     if(d.fresh){g.font=`400 38px ${d.font}`;const w=g.measureText(d.fresh).width+44;box(1014-w,784,w,60,15,HOT);say(d.fresh,1014-w/2,815,38,{color:'#fff',align:'center'})}
     else if(d.best)say(d.best,R,815,32,{align:'right',max:R-W/2-ringW/2-24});
-    say(d.heading,L,d.count?904:938,36,{font:SANS});if(d.count)say(d.count,L,964,50,{font:SANS,bold:800});
-    if(!d.loot.length)say(d.none,R,938,36,{font:SANS,align:'right',max:640});
-    const tw=190,th=142;d.loot.forEach(({pic,n},i)=>{const x=R-(d.loot.length-i)*(tw+12)+12,y=866,k=162;g.save();box(x,y,tw,th,20,d.tint);g.clip();g.drawImage(pic,x+(tw-k)/2,y+(th-k)/2,k,k);g.restore();
+    // 每一行：名字、数字、图，图紧跟在字后面，不要离远
+    g.font=`400 36px ${SANS}`;const X=L+Math.max(...[d.heading,...d.rows.map(r=>r.a)].map(a=>g.measureText(a).width))+24,GAP=30;
+    const mid=937,th=142;say(d.heading,L,mid,36,{font:SANS});const from=d.count?X+say(d.count,X,mid,48,{font:SANS,bold:800})+GAP:X,tw=Math.min(212,(R-from-24)/3);
+    if(!d.loot.length)say(d.none,X,mid,36,{font:SANS,max:R-X});
+    d.loot.forEach(({pic,n},i)=>{const x=from+i*(tw+12),y=mid-th/2,k=162;g.save();box(x,y,tw,th,20,d.tint);g.clip();g.drawImage(pic,x+(tw-k)/2,y+(th-k)/2,k,k);g.restore();
       g.font=`400 32px ${d.font}`;const s='×'+n,q=g.measureText(s).width+22;box(x+tw-q-6,y+th-48,q,42,12,INK);say(s,x+tw-6-q/2,y+th-26,32,{color:'#fff',align:'center'})});
-    g.font=`400 36px ${SANS}`;const X=L+Math.max(...d.rows.map(r=>g.measureText(r.a).width))+26;
     d.rows.forEach(({a,b,pics=[],paws},i)=>{const y=1050+i*61;g.fillStyle='#33384a1f';g.fillRect(L,y-31,R-L,2);
-      say(a,L,y+1,36,{font:SANS});let x=R;for(const p of[...pics].reverse()){const[u,v,pw,ph]=ink(p),k=Math.min(57/ph,150/pw);x-=pw*k;g.drawImage(p,u,v,pw,ph,x,y-ph*k/2,pw*k,ph*k);x-=pics.length>1?14:0}
-      if(paws){x-=130;g.save();g.translate(x,y-26);g.scale(1.2,1.2);for(const[a,b]of STEPS){g.save();g.translate(a,b);g.rotate(78*Math.PI/180);oval(0,3,5,4.4,'#b86d35');for(const[u,v,q]of TOES)oval(u,v,1.7,3,'#b86d35',q*Math.PI/180);g.restore()}g.restore()}
-      say(b,X,y+1,48,{font:SANS,bold:800,max:x-X-16})});
+      say(a,L,y+1,36,{font:SANS});let x=X+say(b,X,y+1,48,{font:SANS,bold:800,max:440})+GAP;
+      for(const p of pics){const[u,v,pw,ph]=ink(p),k=Math.min(57/ph,150/pw);g.drawImage(p,u,v,pw,ph,x,y-ph*k/2,pw*k,ph*k);x+=pw*k+14}
+      if(paws){g.save();g.translate(x,y-26);g.scale(1.2,1.2);for(const[a,b]of STEPS){g.save();g.translate(a,b);g.rotate(78*Math.PI/180);oval(0,3,5,4.4,'#b86d35');for(const[u,v,q]of TOES)oval(u,v,1.7,3,'#b86d35',q*Math.PI/180);g.restore()}g.restore()}});
     // 最下面：logo、一句话、二维码
     g.drawImage(d.logo,46,1226,226,226*d.logo.naturalHeight/d.logo.naturalWidth);
     say(d.dare,553,1324,92,{color:'#fff',align:'center',edge:18,max:500});

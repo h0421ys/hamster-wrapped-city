@@ -161,7 +161,7 @@ addEventListener('error',()=>{if(window.game)return;const g=document.getElementB
 <script src="landmarks.js"></script>
 <script src="buildings.js"></script>
 <script src="skins.js"></script>
-<script src="results.js?v=3"></script>
+<script src="results.js?v=4"></script>
 <script>
 {
 const $=id=>document.getElementById(id), T3=window.THREE;
@@ -1102,7 +1102,7 @@ reset(T?clamp(+T[1],1,40):1);relang();if(/[?&]mode=run\b/.test(location.search))
 (async()=>{try{
   const r=await fetch(location.pathname,{cache:'no-cache'}),now=Date.parse(r.headers.get('last-modified')),mine=Date.parse(document.lastModified);
   if(!r.ok||!(now>mine+1000)||sessionStorage.getItem('updated')===String(now))return;
-  await r.text();await Promise.all(['lang.js?v=9','results.js?v=3','skins.js','cadence.js?v=2','facing.js?v=2','pilot.js','night.js?v=2','season.js?v=3','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
+  await r.text();await Promise.all(['lang.js?v=9','results.js?v=4','skins.js','cadence.js?v=2','facing.js?v=2','pilot.js','night.js?v=2','season.js?v=3','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
   if(paused&&!opening&&!over&&$('book').hidden&&$('prefs').hidden){sessionStorage.setItem('updated',now);location.reload()}
 }catch(e){}})();
 // 弯曲用的模型趁空闲一个一个提前做好，不等卷到的那一刻才做，免得顿一下；灯光着色器也先编译好
