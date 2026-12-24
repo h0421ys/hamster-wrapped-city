@@ -798,7 +798,8 @@ async function snapshot(){
     heading,count,tint:d.legends.length?'#e9d8ff':'#cdeaf7',loot:loot.map(([k,n])=>({pic:photos[d.legends.length?k:'mini-'+k],n})),none:W.nolegend,dare:W.dare,logo:document.querySelector('#sign img')});
   const blob=await new Promise(r=>sheet.toBlob(r,'image/png'));if($('share').hidden||!blob)return;
   const file=new File([blob],`hamster-wrapped-city-${d.n}.png`,{type:'image/png'});shot={file,url:URL.createObjectURL(blob)};$('pic').src=shot.url;$('pic').alt=`${d.title}，${d.ring}`;
-  const can=!!navigator.canShare?.({files:[file]});$('wait').hidden=true;$('pic').hidden=false;$('hold').hidden=!touch;$('save').hidden=touch;$('send').hidden=!can;(can?$('send'):touch?$('unshare'):$('save')).focus({preventScroll:true})}
+  // “分享”菜单里就能保存，不用再提示长按；只有打不开分享菜单的手机浏览器才提示
+  const can=!!navigator.canShare?.({files:[file]});$('wait').hidden=true;$('pic').hidden=false;$('hold').hidden=can||!touch;$('save').hidden=touch;$('send').hidden=!can;(can?$('send'):touch?$('unshare'):$('save')).focus({preventScroll:true})}
 function unshare(){$('share').hidden=true;$('over').inert=false;if(shot){URL.revokeObjectURL(shot.url);shot=null}$('pic').removeAttribute('src');$('snap').focus({preventScroll:true})}
 $('snap').onclick=snapshot;$('unshare').onclick=unshare;
 $('send').onclick=()=>{if(shot)navigator.share({files:[shot.file]}).catch(()=>{})};
