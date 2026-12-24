@@ -146,7 +146,7 @@ body.menu #end,body.menu #aim,body.menu #pilot,body.menu #speed,body.menu #hud,b
 <section class="fold"><h3><button type="button" aria-expanded="false" aria-controls="rims"><span><span data-t="wheel">滚轮</span></span><small></small><i aria-hidden="true"></i></button></h3><div id="rims" class="skins" hidden></div></section>
 <section class="fold"><h3><button type="button" aria-expanded="false" aria-controls="langs"><span><b aria-hidden="true">🌐</b><span data-t="language">语言</span></span><small></small><i aria-hidden="true"></i></button></h3><div id="langs" class="pick" hidden></div></section></div></section>
 <div id="tip" class="card"> <i id="bar"></i></div>
-<script src="lang.js?v=8"></script>
+<script src="lang.js?v=9"></script>
 <script>
 LANG.start();
 // 游戏没能跑起来时，在开始界面上说明原因，不让玩家对着没反应的按钮干等
@@ -161,7 +161,7 @@ addEventListener('error',()=>{if(window.game)return;const g=document.getElementB
 <script src="landmarks.js"></script>
 <script src="buildings.js"></script>
 <script src="skins.js"></script>
-<script src="results.js?v=2"></script>
+<script src="results.js?v=3"></script>
 <script>
 {
 const $=id=>document.getElementById(id), T3=window.THREE;
@@ -772,30 +772,30 @@ function heroShots(season){
   shoot([scenery('scene',season,880)],22);
   const p=photos.scene.getContext('2d').getImageData(440,682,1,1).data,w=2.5/(2*F)*100,h=2.05/(2*F)*100;
   return{land:`rgb(${p[0]},${p[1]},${p[2]})`,at:{width:w+'%',left:50-w/2+'%',height:h+'%',bottom:50-(HUB-.1+.3)/(2*F)*100+'%'}}}
-// 风景：远山、草地、马路，颜色和积雪都用结束时的季节。店和树只放在滚轮挡不到、画面也切不到的地方：滚轮占 x 从 -7.6 到 7.6，画面到 ±11。wide 是图有多宽
-function scenery(id,season,wide){
+// 风景：远山、草地、马路，颜色和积雪都用结束时的季节。店和树只放在滚轮挡不到、画面也切不到的地方：滚轮占 x 从 -7.6 到 7.6，画面到 ±11。wide 是图有多宽，half 是画面从中间到边上有多远
+function scenery(id,season,wide,half=11){
   SEASON.set(Math.floor(year),Math.floor(year));const set=new T3.Group(),many=(g,list,cast=true)=>{const o=new T3.InstancedMesh(g,mat,list.length);o.castShadow=cast;o.receiveShadow=true;o.frustumCulled=false;list.forEach(([x,y,z,s=1],i)=>o.setMatrixAt(i,new T3.Matrix4().makeScale(s,s,s).setPosition(x,y,z)));set.add(o)},one=(m,cast)=>many(m.geo(),[[0,0,0]],cast);
   const land=new Model().tag('grass');for(const[z,d]of[[-6,9],[13,17]])land.add(new T3.BoxGeometry(40,.4,d),'#b8e56c',v=>{v.y-=.2;v.z+=z});for(const[x,w,h]of[[-9.5,7.5,3.2],[-2.6,6.5,4],[4.4,7,3.3],[11.5,6.5,4.2]])land.blob(x,-.6,-13.5,w,h,3,'#b8e56c',2);one(land,false);
   const road=new Model().tag('road');road.add(new T3.BoxGeometry(40,.4,6),'#4d5266',v=>{v.y-=.2;v.z+=1.5});for(let i=-5;i<=5;i++)road.add(new T3.BoxGeometry(1.2,.4,.2),'#8f95ab',v=>{v.x+=i*2.4;v.y-=.19;v.z+=1.5});one(road,false);
   many(KIND.icecream.geos[0].clone(),[[-9.25,0,-4.4,.74]]);many(KIND.donut.geos[0].clone(),[[9.25,0,-4.4,.7]]);
   [[[-3.9,2.95,-12.6,.75],[-9.9,0,6.6,.95]],[[-2.5,3.2,-12.6,.95],[9.9,0,6.6,.95]],[[4.2,2.3,-12.6,.85]]].forEach((l,v)=>many(KIND.tree.geos[v].clone(),l));
   const cloud=new Model();for(const[x,y,k]of season.id==='summer'?[[8.4,8,1]]:[[-8.3,7.4,1],[8.6,8.2,.85]])for(const[a,b,r]of[[-1.15,0,.62],[-.2,.25,.95],[.85,.05,.7]])cloud.blob(x+a*k,y+b*k,-14,r*k*1.15,r*k*.85,r*k,'#ffffff');one(cloud,false);
-  return{id,o:set,frame:[-11,11,-2.9,14.3],look:[0,20],snow:season.snow,W:wide,H:Math.round(wide*17.2/22)}}
+  return{id,o:set,frame:[-half,half,-2.9,14.3],look:[0,20],snow:season.snow,W:wide,H:Math.round(wide*17.2/2/half)}}
 /* 分享图：点“分享”才画，先给玩家看，再点一次才交给手机的分享菜单（浏览器规定分享必须紧跟着一次点击） */
 let shot=null;
 async function snapshot(){
   if(!over||opening||!$('share').hidden)return;snd('click');const d=result,W=LANG.t,font=getComputedStyle(document.documentElement).getPropertyValue('--pop');
   $('share').hidden=false;$('over').inert=true;$('wait').hidden=false;for(const k of['pic','hold','save','send'])$(k).hidden=true;$('unshare').focus({preventScroll:true});
-  const seed=l=>l[0]==='bigseed',loot=(d.legends.length?[...d.legends.filter(l=>!seed(l)),...d.legends.filter(seed)]:d.common).slice(0,3),heading=d.legends.length?W.legendN(d.legends.length):loot.length?W.most:W.legend;
+  const seed=l=>l[0]==='bigseed',loot=(d.legends.length?[...d.legends.filter(l=>!seed(l)),...d.legends.filter(seed)]:d.common).slice(0,3),heading=loot.length&&!d.legends.length?W.most:W.legend,count=d.legends.length?W.kindN(d.legends.length):'';
   // 巨型瓜子后期太多，排在真正的传奇建筑后面
   // 分享图上的字可能网页里还没用过，先等字体；网不好就不等了
-  const words=[d.title,...d.chips,d.ring,d.fresh||d.best||'',heading,W.dare,W.scan,'×0123456789'].join('');
+  const words=[d.title,...d.chips,d.ring,d.fresh||d.best||'',W.dare,'×0123456789'].join('');
   try{await Promise.race([document.fonts.load(`40px ${font}`,words),new Promise(r=>setTimeout(r,4000))])}catch(e){}
   await new Promise(r=>setTimeout(r,60)); // 让“正在画”先显示出来
   const flat=q=>({look:[0,0],flat:true,...q});
-  shoot([flat({id:'wheel-xl',o:mesh(hubGeo(me.c,me.c2,skin.wheel)),frame:[-F,F,-F,F],W:756,H:756}),flat({id:'ham-xl',o:stride(skin.ham,1.2),frame:box,W:604,H:496})],8);shoot([scenery('scene-xl',d.season,1080)],22);
+  shoot([flat({id:'wheel-xl',o:mesh(hubGeo(me.c,me.c2,skin.wheel)),frame:[-F,F,-F,F],W:756,H:756}),flat({id:'ham-xl',o:stride(skin.ham,1.2),frame:box,W:604,H:496})],8);shoot([scenery('scene-xl',d.season,1080,RESULTS.HALF)],22);
   const at=k=>parseFloat(d.at[k])/100,sheet=RESULTS.poster({...d,font,sky:d.sky.sky,fall:d.sky.fall,sun:d.season.id==='summer',snow:d.season.id==='winter',ham:{w:at('width'),h:at('height'),x:at('left'),y:at('bottom')},pics:{scene:photos['scene-xl'],wheel:photos['wheel-xl'],ham:photos['ham-xl']},
-    heading,tint:d.legends.length?'#e9d8ff':'#cdeaf7',loot:loot.map(([k,n])=>({pic:photos[d.legends.length?k:'mini-'+k],n})),none:W.nolegend,dare:W.dare,scan:W.scan,logo:document.querySelector('#sign img')});
+    heading,count,tint:d.legends.length?'#e9d8ff':'#cdeaf7',loot:loot.map(([k,n])=>({pic:photos[d.legends.length?k:'mini-'+k],n})),none:W.nolegend,dare:W.dare,logo:document.querySelector('#sign img')});
   const blob=await new Promise(r=>sheet.toBlob(r,'image/png'));if($('share').hidden||!blob)return;
   const file=new File([blob],`hamster-wrapped-city-${d.n}.png`,{type:'image/png'});shot={file,url:URL.createObjectURL(blob)};$('pic').src=shot.url;$('pic').alt=`${d.title}，${d.ring}`;
   const can=!!navigator.canShare?.({files:[file]});$('wait').hidden=true;$('pic').hidden=false;$('hold').hidden=!touch;$('save').hidden=touch;$('send').hidden=!can;(can?$('send'):touch?$('unshare'):$('save')).focus({preventScroll:true})}
@@ -1102,7 +1102,7 @@ reset(T?clamp(+T[1],1,40):1);relang();if(/[?&]mode=run\b/.test(location.search))
 (async()=>{try{
   const r=await fetch(location.pathname,{cache:'no-cache'}),now=Date.parse(r.headers.get('last-modified')),mine=Date.parse(document.lastModified);
   if(!r.ok||!(now>mine+1000)||sessionStorage.getItem('updated')===String(now))return;
-  await r.text();await Promise.all(['lang.js?v=8','results.js?v=2','skins.js','cadence.js?v=2','facing.js?v=2','pilot.js','night.js?v=2','season.js?v=3','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
+  await r.text();await Promise.all(['lang.js?v=9','results.js?v=3','skins.js','cadence.js?v=2','facing.js?v=2','pilot.js','night.js?v=2','season.js?v=3','landmarks.js','buildings.js'].map(f=>fetch(f,{cache:'reload'})));
   if(paused&&!opening&&!over&&$('book').hidden&&$('prefs').hidden){sessionStorage.setItem('updated',now);location.reload()}
 }catch(e){}})();
 // 弯曲用的模型趁空闲一个一个提前做好，不等卷到的那一刻才做，免得顿一下；灯光着色器也先编译好
