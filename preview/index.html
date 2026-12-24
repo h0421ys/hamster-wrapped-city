@@ -631,7 +631,6 @@ class Wheel{
   /* 被压扁，粘在对方轮圈上 */
   stick(a){
     for(const o of wheels)if(o.host===this)o.free();
-    if(this===me&&this.n>=this.st.top)this.st.shot=trophy();
     this.host=a;this.held=0;this.taps=0;this.lose(99);this.v=this.kx=this.kz=this.air=this.vy=0;
     const R=RAD[a.lv-1]+.15,q=-Math.PI/2+.7-a.roll,k=Math.min(this.g/a.g,WID[a.lv-1]*.8/RAD[this.lv-1]);
     a.spin.add(this.rig);this.rimA=q;this.rimR=R;this.rig.position.set(Math.cos(q)*R,Math.sin(q)*R,0);this.rig.rotation.set(0,0,0);
@@ -693,7 +692,7 @@ let auto=0,paused=true,opening=false;
 function reset(n=1){
   hour=DAWN;year=first=SPRING<0?Math.floor(Math.random()*4):SPRING;seen.x=undefined; // 每一局都从早上开始，季节随机
   for(const w of[me,...rivals])if(w.host){w.host=null;scene.add(w.rig);w.rig.scale.set(1,1,1)}
-  me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset();pilot.reset()}me.going=false;me.face=null;me.st={auto:guide.on,kinds:{},homes:0,vmax:0,moved:false,crush:0,fly:0,hits:{},steps:0,shot:null,time:0,top:n};best=me.st.best0=+store.get(bestKey())||0;items=[];cells.clear();bag=[];salt=Math.floor(Math.random()*1e9);seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
+  me.build(n,-10,9.5);if(mode==='run'){me.h=AHEAD;legs.face.reset();pilot.reset()}me.going=false;me.face=null;me.st={auto:guide.on,kinds:{},homes:0,vmax:0,moved:false,crush:0,fly:0,hits:{},steps:0,time:0,top:n};best=me.st.best0=+store.get(bestKey())||0;items=[];cells.clear();bag=[];salt=Math.floor(Math.random()*1e9);seed=1+Math.floor(Math.random()*2e9);view.zoom=0;view.x=undefined;view(0);
   wheels.slice(1).forEach((w,i)=>w.build(n<3?1:Math.max(1,n+[-2,0,1][i]),-10+[26,-24,8][i]*me.g,9.5+[-PZ,PZ,2*PZ][i]*Math.ceil(me.g)));
   stream(true);if(n===1){put('seed',-3,9.5);put('cone',1,9.7);put('seed',5,9.3);put('cone',9,9.5)}
   if(paused)dirty=3;tip('');$('toast').style.opacity=0;hud();kmh=0;countdown()}
@@ -734,13 +733,11 @@ function endGame(){
   settle();$('over').className='';$('over').hidden=false;$('sheet').scrollTop=0;snd('squash');setTimeout(()=>$('again').focus({preventScroll:true}),50)}
 /* 结算页：从上到下是仓鼠踩滚轮、称号、纪录、传奇建筑、数据 */
 const tag=(name,props={},...kids)=>{const e=Object.assign(document.createElement(name),props);e.append(...kids);return e};
-// 给滚轮上现有的楼留一份底：被碾扁以后会从小滚轮重来，结算时还要用最大的那个滚轮
-function trophy(){return[...me.layers,...me.pieces.filter(o=>!me.anim.some(A=>A.o===o))].map(o=>{const g=o.geometry.clone(),q=me.squash.find(A=>A.o===o);if(q)g.attributes.position.array.set(q.to);return g})}
 function settle(){
   const S=me.st,W=LANG.t,run=mode==='run',season=SEASON.LIST[Math.floor(year)%4],by=(a,b)=>S.kinds[b]-S.kinds[a];
   const legends=Object.keys(S.kinds).filter(k=>KIND[k].from).sort((a,b)=>KIND[b].from-KIND[a].from),common=Object.keys(S.kinds).filter(k=>KIND[k].need>1&&!KIND[k].from&&k!=='court'&&k!=='pool').sort(by);
   const foe=run?null:rivals.filter(w=>S.hits[w.name]).sort((a,b)=>S.hits[b.name]-S.hits[a.name])[0];
-  const big=heroShots(S,season),minis=common.slice(0,3);
+  const big=heroShots(season),minis=common.slice(0,3);
   miniShots(minis,foe);const miss=legends.filter(k=>!photos[k]);if(miss.length)shoot(miss.map(albumShot));
   $('kind').replaceChildren(...[run?W.run:W.normal,...(timed?[W.timed]:[]),...(S.auto?[W.pilot]:[])].map(s=>tag('span',{textContent:s})));
   // 季节背景
@@ -759,15 +756,11 @@ function settle(){
 const copy=id=>{const a=photos[id],c=tag('canvas',{width:a.width,height:a.height});c.setAttribute('aria-hidden','true');c.getContext('2d').drawImage(a,0,0);return c};
 // 仓鼠跑步的一个动作：p 是步子走到哪（弧度）
 function stride(look,p,amp=1.05){const h=hamster(look),U=h.userData;U.legs.forEach((l,i)=>l.rotation.z=Math.sin(p+(i===0||i===3?0:Math.PI))*amp);U.body.position.y=.02+Math.abs(Math.sin(p))*.05;h.rotation.z=.08;return h}
-// 最上面的大图：街景一张、滚轮一张（网页里慢慢转）、仓鼠跑步 8 个动作连成一条
-function heroShots(S,season){
-  const G=(me.host||me.n<S.top)&&S.shot||trophy();let out=HUB+.06;for(const g of G){const P=g.attributes.position.array;for(let i=0;i<P.length;i+=3)out=Math.max(out,Math.hypot(P[i],P[i+1]))}
-  // 楼圈太厚时仓鼠会小得看不清：把中间放大到占一半，楼往外挤一挤
-  const hub=Math.max(HUB,.5*out),k=hub/HUB,wheel=new T3.Group(),core=mesh(hubGeo(me.c,me.c2,skin.wheel));core.scale.set(k,k,1);wheel.add(core);
-  for(const g of G){const c=g.clone(),P=c.attributes.position.array;for(let i=0;i<P.length;i+=3){const r=Math.hypot(P[i],P[i+1])||1,q=(hub+(r-HUB)/(out-HUB)*(out-hub))/r;P[i]*=q;P[i+1]*=q}wheel.add(mesh(c))}
-  const F=out*1.02,box=[-1.25,1.25,-.3,1.75];
+// 最上面的大图，让人一眼看清选的皮肤：街景一张、空滚轮一张（网页里慢慢转）、仓鼠跑步 8 个动作连成一条
+function heroShots(season){
+  const F=HUB*1.16,box=[-1.25,1.25,-.3,1.75],wheel=mesh(hubGeo(me.c,me.c2,skin.wheel));
   const run=Array.from({length:8},(_,i)=>({id:'trot'+i,o:stride(skin.ham,i/8*TAU),frame:box,W:300,H:246}));
-  shoot([{id:'rolling',o:wheel,look:[Math.PI,0],frame:[-F,F,-F,F],W:640,H:640},...run].map(q=>({look:[0,0],...q,flat:true})),8); // 滚轮从另一侧拍：楼的窗户都开在那一面
+  shoot([{id:'rolling',o:wheel,frame:[-F,F,-F,F],W:640,H:640},...run].map(q=>({look:[0,0],...q,flat:true})),8);
   const strip=photos.trot||=tag('canvas');strip.width=2400;strip.height=246;const x=strip.getContext('2d');run.forEach((r,i)=>x.drawImage(photos[r.id],i*300,0));
   // 街景：路两边的树和店，颜色和积雪都用结束时的季节
   SEASON.set(Math.floor(year),Math.floor(year));const set=new T3.Group(),many=(g,list)=>{const o=new T3.InstancedMesh(g,mat,list.length);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;list.forEach(([x,z,s=1],i)=>o.setMatrixAt(i,new T3.Matrix4().makeScale(s,s,s).setPosition(x,0,z)));set.add(o)},slab=(z,d,c,mark)=>{const m=new Model();m.tag(mark).add(new T3.BoxGeometry(40,.4,d),c,v=>{v.y-=.2;v.z+=z});if(mark==='road')for(let i=-9;i<9;i++)m.add(new T3.BoxGeometry(1.2,.4,.2),'#8f95ab',v=>{v.x+=i*2.4;v.y-=.19;v.z+=z});many(m.geo(),[[0,0]])};
@@ -776,8 +769,8 @@ function heroShots(S,season){
   [[[-10,-2.6,1.1],[-3.4,-4.4,1.3],[9.8,-2.6]],[[-4.9,-2.4,1.25],[4.4,-4.2,1.2],[-10.6,7,1.2]],[[3.2,-3,1],[5.1,-2.3,1.3],[10.4,6.8,1.25]]].forEach((l,v)=>many(KIND.tree.geos[v].clone(),l));
   many(KIND.lamp.geos[0].clone(),[[-7.4,-2.2],[7.5,-2.2]]);
   shoot([{id:'street',o:set,frame:[-11,11,-2.9,6.4],look:[0,20],snow:season.snow,W:880,H:372}],16);
-  const p=photos.street.getContext('2d').getImageData(440,366,1,1).data,w=2.5*k/(2*F)*100,h=2.05*k/(2*F)*100;
-  return{land:`rgb(${p[0]},${p[1]},${p[2]})`,at:{width:w+'%',left:50-w/2+'%',height:h+'%',bottom:50-(HUB-.1+.3)*k/(2*F)*100+'%'}}}
+  const p=photos.street.getContext('2d').getImageData(440,366,1,1).data,w=2.5/(2*F)*100,h=2.05/(2*F)*100;
+  return{land:`rgb(${p[0]},${p[1]},${p[2]})`,at:{width:w+'%',left:50-w/2+'%',height:h+'%',bottom:50-(HUB-.1+.3)/(2*F)*100+'%'}}}
 // 数据后面的小模型：卷得最多的楼、跑出火星的仓鼠、撞晕的对手
 function miniShots(homes,foe){
   const dash=new T3.Group(),h=stride(skin.ham,1.2,1.15);h.rotation.y=-.12;dash.add(h);const fire=skin.wheel.fire||['#fff3b0','#ffd23f','#ff9a2e','#ff5a2a'],m=new Model();
@@ -817,7 +810,7 @@ function shoot(shots,room=20,W=264,H=W){
   R3.setPixelRatio(1);
   const each=({id,o,bg,pad=1.12,look:[yaw,tilt]=[YAW+.12,32],frame,flat,snow=0},W,H)=>{
     const p=tilt*Math.PI/180;R3.setSize(W,H,false);lens.position.set(Math.sin(yaw)*Math.cos(p),Math.sin(p),Math.cos(yaw)*Math.cos(p)).multiplyScalar(200);lens.lookAt(0,0,0);lens.updateMatrixWorld();
-    lamp.castShadow=!flat;lamp.position.set(...(flat?[0,20,60*Math.cos(yaw)]:[-26,48,30])).multiplyScalar(k);SEASON.U.snow.value=snow;floor.visible=!!bg;const c=col(bg||'#000000');set.background=c;floor.material.color.copy(c);set.add(o);o.updateMatrixWorld(true);const v=new T3.Vector3(),lo=[1e9,1e9],hi=[-1e9,-1e9];
+    lamp.castShadow=!flat;lamp.position.set(...(flat?[0,20,60]:[-26,48,30])).multiplyScalar(k);SEASON.U.snow.value=snow;floor.visible=!!bg;const c=col(bg||'#000000');set.background=c;floor.material.color.copy(c);set.add(o);o.updateMatrixWorld(true);const v=new T3.Vector3(),lo=[1e9,1e9],hi=[-1e9,-1e9];
     o.traverseVisible(q=>{const P=q.geometry?.attributes.position;if(P)for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(q.matrixWorld).applyMatrix4(lens.matrixWorldInverse);lo[0]=Math.min(lo[0],v.x);hi[0]=Math.max(hi[0],v.x);lo[1]=Math.min(lo[1],v.y);hi[1]=Math.max(hi[1],v.y)}});
     const x=(lo[0]+hi[0])/2,y=(lo[1]+hi[1])/2,h=Math.max((hi[0]-lo[0])*H/W,hi[1]-lo[1])*pad/2,w=h*W/H;[lens.left,lens.right,lens.bottom,lens.top]=frame||[x-w,x+w,y-h,y+h];lens.updateProjectionMatrix();R3.render(set,lens);
     const q=photos[id]||=document.createElement('canvas');q.width=W;q.height=H;q.setAttribute('aria-hidden','true');const g=q.getContext('2d',{willReadFrequently:!bg});g.drawImage(R3.domElement,0,0);
