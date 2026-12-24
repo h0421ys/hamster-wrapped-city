@@ -83,21 +83,21 @@ button:hover{background:#ffd573}button[aria-pressed=true]{background:var(--hot);
 #shelf canvas{display:block;width:100%;aspect-ratio:1;border-radius:12px}
 #shelf b{display:block;font:400 20px/1.2 var(--pop);margin-top:8px}#shelf span{display:block;font-size:15px;line-height:1.4}#shelf .zero{opacity:.7}
 #start.in #sign{animation:drop .62s cubic-bezier(.3,1.35,.5,1),sway 3.6s .62s ease-in-out infinite}
-#board{position:relative;display:flex;flex-direction:column;width:min(calc(100vw - 20px),440px);height:min(calc(100dvh - 24px),900px);border:4px solid var(--ink);background:var(--sky);animation:drop .62s cubic-bezier(.3,1.35,.5,1)}
+#board{position:relative;display:flex;flex-direction:column;width:min(calc(100vw - 20px),440px);height:min(calc(100dvh - 24px),900px);border:4px solid var(--ink);animation:drop .62s cubic-bezier(.3,1.35,.5,1)}
 #board>i{position:absolute;bottom:100%;width:8px;height:120vh;background:repeating-linear-gradient(24deg,#e9b978 0 7px,#c98f4e 7px 10px);border:2px solid var(--ink);box-sizing:content-box}
 #board>i:first-child{left:16%}#board>i:nth-child(2){right:16%}
-/* 结算牌：上面一条是模式和“首页”，中间可以上下滑，下面一条是“再卷一次”。背景跟着结束时的季节：--sky、--sky2 是天空，--land 是草地 */
-#board header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 6px}#kind{display:flex;flex-wrap:wrap;gap:6px;margin:0;font:400 18px/1 var(--pop)}#kind span{padding:9px 13px;border-radius:12px;background:var(--ink);color:#fff}#kind span+span{background:var(--card);color:var(--ink)}
-#sheet{position:relative;flex:1;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--land);user-select:none;-webkit-user-select:none}#sheet:focus-visible{outline-offset:-4px}
-#hero{position:relative;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2) 80%)}#hero::before{content:"";display:block;padding-top:78%}
-#hero.summer::after{content:"";position:absolute;left:8%;top:9%;width:12%;aspect-ratio:1;border-radius:50%;background:#ffe45c;box-shadow:0 0 0 8px #ffe45c55,0 0 0 18px #ffe45c2e}
-#hero>canvas{position:absolute;left:0;bottom:-1px;width:100%}#hero>canvas+i{position:absolute;left:24%;right:24%;bottom:6.5%;height:5%;border-radius:50%;background:#1d213066}
+/* 结算牌：整张可以上下滑，模式和“首页”就贴在风景上，跟着一起滑；下面固定一条“再卷一次”。背景跟着结束时的季节：--sky、--sky2 是天空，--land 是草地 */
+#board header{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px}#kind{display:flex;flex-wrap:wrap;gap:6px;margin:0;font:400 18px/1 var(--pop)}#kind span{padding:9px 13px;border-radius:12px;background:var(--ink);color:#fff}#kind span+span{background:var(--card);color:var(--ink)}
+#sheet{position:relative;flex:1;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;border-radius:13px 13px 0 0;background:linear-gradient(var(--sky) 50%,var(--land) 50%);user-select:none;-webkit-user-select:none}#sheet:focus-visible{outline-offset:-4px} /* 底色不跟着滑：iPhone 拉过头时，上面露出的是天空，下面露出的是草地 */
+#hero{overflow:hidden;padding-top:52px;background:linear-gradient(var(--sky),var(--sky2) 80%)}#view{position:relative}#view::before{content:"";display:block;padding-top:78%}
+.summer #view::after{content:"";position:absolute;left:8%;top:9%;width:12%;aspect-ratio:1;border-radius:50%;background:#ffe45c;box-shadow:0 0 0 8px #ffe45c55,0 0 0 18px #ffe45c2e}
+#view>canvas{position:absolute;left:0;bottom:-1px;width:100%}#view>canvas+i{position:absolute;left:24%;right:24%;bottom:6.5%;height:5%;border-radius:50%;background:#1d213066}
 #spin{position:absolute;z-index:1;left:15%;width:70%;bottom:8.6%;aspect-ratio:1}#spin>canvas{display:block;width:100%;height:100%;animation:roll 9s linear infinite}
 #spin>div{position:absolute;overflow:hidden}#spin>div canvas{display:block;height:100%;animation:trot .48s steps(8) infinite}
 @keyframes roll{to{transform:rotate(1turn)}}@keyframes trot{to{transform:translateX(-100%)}}
 #fall{position:absolute;inset:0;overflow:hidden;pointer-events:none}#fall i{position:absolute;top:-6%;left:var(--x);width:var(--s);height:var(--s);background:var(--c);border-radius:90% 10% 90% 30%;animation:fall var(--t) var(--d) linear infinite}#fall.winter i{border-radius:50%}
 @keyframes fall{to{top:104%;transform:translateX(60px) rotate(500deg)}}
-#info{position:relative;padding:0 12px 16px;text-align:center}
+#info{padding:0 12px 16px;text-align:center;background:var(--land)}#info>*{position:relative}
 #info h2,#info h3,#score{font:400 38px/1.12 var(--pop);margin:0;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-wrap:balance}#info h2:lang(ja){font-size:28px}
 #info>div{margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--card);box-shadow:0 4px 0 #33384a26}
 #score{font-size:32px;color:inherit;-webkit-text-stroke:0}#old{margin:2px 0 0;font:400 18px/1.3 var(--pop)}
@@ -118,7 +118,7 @@ body.menu #end,body.menu #aim,body.menu #pilot,body.menu #speed,body.menu #hud,b
 @media(max-height:680px){#album,#set{right:6px;top:6px;padding:6px 10px;font-size:18px}#set{right:auto;left:6px}#start{gap:12px;padding-bottom:44px}#sign{width:min(76vw,44vh)}}
 @media(max-height:480px){#start{gap:8px;padding-bottom:34px}#sign{width:min(60vw,46vh)}#go{font-size:34px;-webkit-text-stroke-width:7px}#how{bottom:calc(8px + env(safe-area-inset-bottom))}#best{min-height:0;font-size:17px}#start .mode,.flip{font-size:17px;min-height:38px;padding-top:3px;padding-bottom:3px}#start .mode span{padding:8px 14px}
 #album,#set{right:4px;padding:6px;font-size:17px}#set{right:auto;left:4px}#book{gap:6px;padding-top:6px}#book h2{font-size:24px}
-#board{width:min(calc(100vw - 20px),760px);height:calc(100dvh - 12px)}#board header{padding:5px 8px 4px}#sheet{display:grid;grid-template-columns:1fr 1.15fr;align-items:start}#hero{position:sticky;top:0;height:100%;max-height:calc(100dvh - 130px)}#hero::before{padding:0;height:100%}#info{padding-top:8px}#spin{width:auto;height:78%;left:50%;transform:translateX(-50%)}#foot{padding:5px 8px}#again{min-height:44px}}
+#board{width:min(calc(100vw - 20px),760px);height:calc(100dvh - 12px)}#board header{padding:5px 8px}#sheet{display:grid;grid-template-columns:1fr 1.15fr;align-items:start}#hero{position:sticky;top:0;height:calc(100dvh - 74px);padding-top:44px}#view{height:100%}#view::before{display:none}#info{min-height:100%;padding-top:52px}#spin{width:auto;height:78%;left:50%;transform:translateX(-50%)}#foot{padding:5px 8px}#again{min-height:44px}}
 @media(max-width:350px){#foot .mode{font-size:14px}#foot .mode span{padding:12px 6px}#again{font-size:20px}#again:lang(ja){font-size:15px}#info h2{font-size:32px}#info dl canvas{height:46px}#info dd{font-size:22px}}
 [hidden]{display:none!important}
 </style>
@@ -132,8 +132,7 @@ body.menu #end,body.menu #aim,body.menu #pilot,body.menu #speed,body.menu #hud,b
 <button id="aim" data-t="aim">校准</button>
 <button id="pilot" class="flip" type="button" role="switch" aria-checked="false"><span data-t="pilot">自动寻路</span><i></i></button>
 <section id="over" hidden data-l="results" aria-label="结算"><div id="board" class="card"><i></i><i></i>
-<header><p id="kind"></p><button id="home" data-t="home">首页</button></header>
-<div id="sheet" tabindex="0"><div id="hero"></div><div id="fall" aria-hidden="true"></div><div id="info"></div></div>
+<div id="sheet" tabindex="0"><header><p id="kind"></p><button id="home" data-t="home">首页</button></header><div id="hero"></div><div id="fall" aria-hidden="true"></div><div id="info"></div></div>
 <div id="foot"><button class="mode" type="button" role="switch" aria-checked="false" data-l="run" aria-label="运动模式"><span data-t="normal">普通模式</span><span data-t="run">运动模式</span></button><button id="again" data-t="again">再卷一次</button></div></div></section>
 <div id="start" role="button" tabindex="0"><div id="sign"><i></i><i></i><img src="logo.webp" alt="鼠你最卷" draggable="false"></div><p id="go">点击开卷</p><button class="mode" type="button" role="switch" aria-checked="false" data-l="run" aria-label="运动模式"><span data-t="normal">普通模式</span><span data-t="run">运动模式</span></button><p id="best"></p><button id="timed" class="flip" type="button" role="switch" aria-checked="false"><span data-t="timed">限时 3 分钟</span><i></i></button><p id="how"></p><button id="set" type="button" data-t="settings">设置</button><button id="album" type="button" data-t="album">图鉴</button></div>
 <section id="book" role="dialog" aria-modal="true" data-l="book" aria-label="建筑图鉴" hidden><header><h2 data-t="book">建筑图鉴</h2><button id="shut" type="button" data-t="back">返回</button></header><div id="tabs" role="tablist"><button id="common" type="button" data-t="common" role="tab" aria-controls="shelf">普通建筑</button><button id="legend" type="button" data-t="legend" role="tab" aria-controls="shelf">传奇建筑</button></div><p id="tally"></p><ul id="shelf" tabindex="0" data-l="shelf" aria-label="建筑列表"></ul></section>
@@ -744,7 +743,7 @@ function settle(){
   const sky=RESULTS.SKY[season.id],B=$('board').style;B.setProperty('--sky',sky.sky[0]);B.setProperty('--sky2',sky.sky[1]);B.setProperty('--land',big.land);
   $('fall').className=season.id;$('fall').replaceChildren(...(sky.fall?Array.from({length:22},(_,i)=>{const e=tag('i'),R=Math.random,t=9+R()*8;for(const[k,v]of[['x',`${(i*37%100)-6}%`],['s',`${season.id==='winter'?5+R()*6:8+R()*7}px`],['c',sky.fall[i%sky.fall.length]],['t',`${t}s`],['d',`${-R()*t}s`]])e.style.setProperty('--'+k,v);return e}):[]));
   const ham=tag('div',{},photos.trot);Object.assign(ham.style,big.at);
-  $('hero').className=season.id;$('hero').replaceChildren(photos.scene,tag('i'),tag('div',{id:'spin'},photos.rolling,ham));
+  $('hero').className=season.id;$('hero').replaceChildren(tag('div',{id:'view'},photos.scene,tag('i'),tag('div',{id:'spin'},photos.rolling,ham)));
   // 称号和纪录
   const[t,k]=RESULTS.title(S,run,legends,common),fresh=S.top>S.best0&&S.top>1,gap=S.best0-S.top;
   const row=(a,b,...pics)=>tag('div',{className:pics.length===1?'wide':''},tag('p',{},tag('dt',{textContent:a}),tag('dd',{textContent:b})),tag('span',{},...pics));

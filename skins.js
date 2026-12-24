@@ -17,7 +17,7 @@ const SKINS=(()=>{
       coat:(x,s,z,c)=>s<-.2?c:x>.38&&x<.72&&s>.3?(z>0?'#f0933c':'#3b3540'):x>-.3&&x<.12&&z>-.25?'#f0933c':x<-.36||x>-.02&&x<.24&&z<0?'#3b3540':c},
     {id:'tiger',fur:'#ff9d2e',dark:'#ff9d2e',belly:'#fff6e4',ear:'#ff9d2e',inner:'#fff6e4',leg:'#ff9d2e',dot:'#ff9d2e',cut:3,
       coat:(x,s,z,c,i)=>x<.55&&i%3===1&&s>-.25?'#2f2a35':c,
-      more:m=>{for(const[x,y,w]of[[.62,.83,.3],[.7,.76,.2]])m.box(x,y,0,.05,.05,w,'#2f2a35')}},
+      more:m=>{for(const[x,y,w]of[[.62,.765,.3],[.7,.712,.2]])m.box(x,y,0,.05,.05,w,'#2f2a35')}},
     {id:'bee',fur:'#ffd02e',dark:'#ffd02e',belly:'#ffe58f',ear:'#ffd02e',inner:'#3a3140',leg:'#3a3140',paw:'#3a3140',dot:'#ffc21a',cut:2,
       coat:(x,s,z,c,i)=>x<.36&&i%4>1?'#3a3140':c,
       more:m=>{for(const z of[-1,1]){m.add(new T3.IcosahedronGeometry(1,1),'#e4f6ff',v=>{const a=v.x*.24,b=v.y*.33+.3,t=v.z*.03;v.set(-.1+a-b*.75,.92+b*.42+t,z*(.06+b*.8))});
