@@ -903,9 +903,9 @@ const HURT='SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//tgwAAA
 const audio={ac:null,music:true,sfx:true,combo:0,last:{}};
 const note=n=>261.63*Math.pow(2,n/12),PENTA=[0,2,4,7,9];
 function initAudio(){
-  if(audio.ac){if(audio.ac.state!=='running'&&!document.hidden)audio.ac.resume();return}
+  if(audio.ac){if((audio.ac.state!=='running'||audio.quiet)&&!document.hidden)unhush();return}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone 开着静音键也能出声
-  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=audio.ac=new A(),out=ac.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;out.connect(ac.destination);audio.out=out;
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=audio.ac=new A(),out=ac.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;end=audio.end=ac.createGain();out.connect(end).connect(ac.destination);audio.out=out;
   audio.mus=ac.createGain();audio.fx=ac.createGain();audio.mus.connect(out);audio.fx.connect(out);
   const n=audio.noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // 滚动声：循环噪声，音量和音高跟着速度走
@@ -976,7 +976,15 @@ async function playMusic(){
 // 触屏上“按下”不算用户操作，浏览器只在“抬起”或点击时才允许开声音，所以这几种都要监听
 for(const k of['pointerup','touchend','click'])addEventListener(k,()=>{if(!auto||audio.ac)initAudio()},true);
 function toggleSound(){audio.music=audio.sfx=!audio.sfx;initAudio();mix()}
-document.addEventListener('visibilitychange',()=>{if(audio.ac)document.hidden?audio.ac.suspend():audio.ac.resume()});
+/* 切到后台：先用几十毫秒把总音量收到 0，再暂停。声音响着时直接掐断，手机会“啪”地爆一声；
+   音量变化由音频线程自己完成，就算页面马上被系统冻结或关掉，剩下的也只是静音 */
+let nap=0;
+function hush(){const ac=audio.ac;if(!ac||audio.quiet)return;audio.quiet=true;const g=audio.end.gain,t=ac.currentTime;
+  g.cancelScheduledValues(t);g.setTargetAtTime(0,t,.008);g.setValueAtTime(0,t+.08);clearTimeout(nap);nap=setTimeout(()=>ac.suspend(),150)}
+function unhush(){const ac=audio.ac;if(!ac)return;clearTimeout(nap);audio.quiet=false;const g=audio.end.gain,t=ac.currentTime;
+  g.cancelScheduledValues(t);g.setTargetAtTime(1,t,.06);if(ac.state!=='running')ac.resume().catch(()=>{})}
+document.addEventListener('visibilitychange',()=>document.hidden?hush():unhush());
+addEventListener('pagehide',hush);addEventListener('pageshow',()=>{if(!document.hidden)unhush()});
 
 
 /* ---------- 操作 ---------- */
