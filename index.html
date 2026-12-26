@@ -709,7 +709,7 @@ let best=+store.get('best')||0,dirty=3;
 for(const k of['ham','wheel'])skin[k]=SKINS[k](store.get('skin-'+k));me.dress(skin.ham,skin.wheel);
 function showBest(){$('best').textContent=best>1?LANG.t.best(best):''}
 async function open(){
-  if(!paused||opening||over)return;opening=true;initAudio();awake();
+  if(!paused||opening||over)return;opening=true;initAudio();playMusic();awake();
   if(touch&&!gyro.on&&!gyro.off){ // 趁这次点击请求动作感应；等玩家选完再开始
     $('go').textContent=LANG.t.allow;const nap=ms=>new Promise(r=>setTimeout(r,ms));
     await Promise.race([startGyro(),nap(20000)])}
@@ -733,7 +733,7 @@ for(const b of modeBtns)b.onclick=e=>{e.stopPropagation();setMode(mode==='run'?'
 let over=false;
 function endGame(){
   if(paused||over)return;paused=over=true;awake(false);document.body.classList.add('menu');if(audio.ac)audio.rg.gain.setTargetAtTime(0,audio.ac.currentTime,.05);
-  settle();$('over').className='';$('over').hidden=false;$('sheet').scrollTop=0;snd('squash');setTimeout(()=>$('again').focus({preventScroll:true}),50)}
+  stopMusic();settle();$('over').className='';$('over').hidden=false;$('sheet').scrollTop=0;snd('squash');setTimeout(()=>$('again').focus({preventScroll:true}),50)}
 /* 结算页：从上到下是仓鼠踩滚轮、称号、纪录、传奇建筑、数据 */
 const tag=(name,props={},...kids)=>{const e=Object.assign(document.createElement(name),props);e.append(...kids);return e};
 let result=null; // 这一局的成绩，分享图照着它画
@@ -816,7 +816,7 @@ function miniShots(homes,foe){
     const s=new Model();[[1.35,2,.6],[1.85,2.2,.3],[2.3,1.9,.7]].forEach(([x,y,z])=>s.lit(.6).add(new T3.OctahedronGeometry(.2),'#ffd23f',v=>v.set(v.x+x,v.y+y,v.z+z)));out.add(hold,w,mesh(s.geo()));list.push({id:'dizzy',o:out,W:260,H:150})}
   shoot([...homes.map(k=>({id:'mini-'+k,o:mesh(KIND[k].geos[0].clone()),W:150,H:150})),...list],20)}
 function again(){
-  if(!over||opening)return;opening=true;initAudio();awake();$('over').className='out';setTimeout(()=>snd('pull'),130);reset(1);
+  if(!over||opening)return;opening=true;initAudio();playMusic();awake();$('over').className='out';setTimeout(()=>snd('pull'),130);reset(1);
   setTimeout(()=>{over=paused=false;last=performance.now();document.body.classList.remove('menu');$('c').focus({preventScroll:true})},470);
   setTimeout(()=>{$('over').hidden=true;opening=false;showBest()},900)}
 // 校准：把现在面朝的方向当作正前方
@@ -982,10 +982,19 @@ async function loadMusic(){
   const r=await fetch('music.bin');if(!r.ok)throw r.status;const b=new Uint8Array(await r.arrayBuffer());
   let k=b.length;for(let i=0;i<b.length;i++){k=Math.imul(k,1664525)+1013904223|0;b[i]^=k>>>24}
   return b.buffer}
-async function playMusic(){
-  try{const ac=audio.ac,b=await ac.decodeAudioData(await loadMusic()),s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime;
-    s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1);s.connect(g).connect(audio.mus);s.start();audio.song=s}
-  catch(e){console.warn('背景音乐没有加载成功',e)}}
+// 开一局就从头播放，结束时慢慢淡出。没加载成功会隔几秒再试，每次开局也会再试
+let tries=0;
+function playMusic(){
+  const ac=audio.ac;if(!ac)return;audio.on=true;if(audio.song||audio.tuning)return;
+  if(!audio.tune){audio.tuning=true;
+    loadMusic().then(b=>ac.decodeAudioData(b)).then(b=>{audio.tune=b;audio.tuning=false;if(audio.on)playMusic()})
+      .catch(e=>{audio.tuning=false;console.warn('背景音乐没有加载成功',e);if(++tries<4)setTimeout(()=>{if(audio.on)playMusic()},3000*tries)});return}
+  const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime;
+  if(audio.fading)audio.fading.gain.setTargetAtTime(0,t,.06); // 上一首还没淡完就重新开始：快点收掉，不要两首叠在一起
+  s.buffer=audio.tune;s.loop=true;g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(1,t,.25);s.connect(g).connect(audio.mus);s.start();audio.song=s;audio.sg=g}
+function stopMusic(){
+  audio.on=false;tries=0;const s=audio.song;if(!s)return;const t=audio.ac.currentTime;
+  audio.sg.gain.setTargetAtTime(0,t,.6);s.stop(t+4);audio.fading=audio.sg;audio.song=null}
 // 触屏上“按下”不算用户操作，浏览器只在“抬起”或点击时才允许开声音，所以这几种都要监听
 for(const k of['pointerup','touchend','click'])addEventListener(k,()=>{if(!auto||audio.ac)initAudio()},true);
 function toggleSound(){audio.music=audio.sfx=!audio.sfx;initAudio();mix()}
@@ -995,7 +1004,7 @@ let nap=0;
 function hush(){const ac=audio.ac;if(!ac||audio.quiet)return;audio.quiet=true;const g=audio.end.gain,t=ac.currentTime;
   g.cancelScheduledValues(t);g.setTargetAtTime(0,t,.008);g.setValueAtTime(0,t+.08);clearTimeout(nap);nap=setTimeout(()=>ac.suspend(),150)}
 function unhush(){const ac=audio.ac;if(!ac)return;clearTimeout(nap);audio.quiet=false;const g=audio.end.gain,t=ac.currentTime;
-  g.cancelScheduledValues(t);g.setTargetAtTime(1,t,.06);if(ac.state!=='running')ac.resume().catch(()=>{})}
+  g.cancelScheduledValues(t);g.setTargetAtTime(1,t,.06);ac.resume().catch(()=>{})} // 不看 state：刚叫了暂停、还没停下来时它仍是 running，漏掉恢复就没声音了
 document.addEventListener('visibilitychange',()=>document.hidden?hush():unhush());
 addEventListener('pagehide',hush);addEventListener('pageshow',()=>{if(!document.hidden)unhush()});
 
