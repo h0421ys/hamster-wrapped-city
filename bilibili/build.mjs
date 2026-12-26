@@ -82,6 +82,8 @@ page=cut(page,'function onTilt(e){','function want(){',
 `// 这一版没有动作感应和运动模式，留下空壳给公用的代码
 const gyro={on:false,off:true,x:0,y:0},legs={on:false,cad:{get:()=>0},face:{reset(){}}},pilot={reset(){}},guide={on:false},awake=()=>{};
 `);
+// 手指拖动也能攒冲刺，和正式版倾斜手机一样快：拖得越远冲得越猛，拖满 60 像素就是全力
+page=swap(page,'if(Math.hypot(drag.dx,drag.dy)>10){px=drag.dx;py=drag.dy}','const l=Math.hypot(drag.dx,drag.dy);if(l>10){px=drag.dx;py=drag.dy;want.tilt=clamp((l-10)/50,.05,1)}');
 page=swap(page,'touch?(gyro.on?LANG.t.tapShake:LANG.t.tap):LANG.t.space','touch?LANG.t.tap:LANG.t.space');
 page=cut(page,"  if(touch&&!gyro.on&&!gyro.off){ // 趁这次点击","  $('go').textContent=LANG.t.go(touch);$('start').classList");
 page=swap(page,"if(/[?&]mode=run\\b/.test(location.search))setMode('run');");
