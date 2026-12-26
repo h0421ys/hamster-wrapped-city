@@ -95,8 +95,8 @@ page=cut(page,'/* 素材音效：文件没加载好','const CLIPS=','/* 素材�
 page=cut(page,'const CLIPS={','function loadClips()',"const CLIPS=['grow','free','tap','press','suck'];audio.clips={};\n");
 page=cut(page,'function loadClips()','for(const k in CLIPS){',"function loadClips(){for(const k of CLIPS)SOUND.get(k).then(b=>audio.ac.decodeAudioData(b)).then(b=>audio.clips[k]=b).catch(e=>console.warn('音效没有加载成功',k,e))}\n");
 page=swap(page,'for(const k in CLIPS){','for(const k of CLIPS){');
-page=cut(page,'// music.bin 是打乱过的','async function playMusic(){');
-page=swap(page,'await loadMusic()',"await SOUND.get('music')");
+page=cut(page,'// music.bin 是打乱过的','// 开一局就从头播放');
+page=swap(page,'loadMusic().then(',"SOUND.get('music').then(");
 page=swap(page,'背景音乐是 music.bin，','');
 // 分享：App 里用平台的分享面板和相册，网页上直接下载
 page=swap(page,"try{await Promise.race([document.fonts.load(","const code=TOY.qr();try{await Promise.race([document.fonts.load(");
